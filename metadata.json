@@ -1,0 +1,40 @@
+{
+  "name": "joernott-manage_foreman",
+  "version": "0.1.0",
+  "author": "joernott",
+  "summary": "Manage Foreman objects (organizations, hostgroups, subnets, templates, ...) through the REST API",
+  "license": "MIT",
+  "source": "https://github.com/joernott/puppet-manage_foreman",
+  "project_page": "https://github.com/joernott/puppet-manage_foreman",
+  "issues_url": "https://github.com/joernott/puppet-manage_foreman/issues",
+  "dependencies": [],
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": ["12", "13"]
+    },
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": ["22.04", "24.04"]
+    },
+    {
+      "operatingsystem": "RedHat",
+      "operatingsystemrelease": ["8", "9", "10"]
+    },
+    {
+      "operatingsystem": "Rocky",
+      "operatingsystemrelease": ["8", "9", "10"]
+    }
+  ],
+  "requirements": [
+    {
+      "name": "openvox",
+      "version_requirement": ">= 8.0.0 < 10.0.0"
+    },
+    {
+      "name": "puppet",
+      "version_requirement": ">= 8.0.0 < 10.0.0"
+    }
+  ],
+  "tags": ["foreman", "hostgroup", "provisioning", "rest-api"]
+}

@@ -1,0 +1,52 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit (Ruby ${{ matrix.ruby }}, OpenVox ${{ matrix.openvox }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # The Ruby versions bundled with the OpenVox agent packages
+        include:
+          - ruby: '3.2'
+            openvox: '~> 8.0'
+          - ruby: '4.0'
+            openvox: '~> 9.0'
+    env:
+      OPENVOX_GEM_VERSION: ${{ matrix.openvox }}
+      BUNDLE_WITHOUT: release
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - name: Generated types are current
+        run: bundle exec ruby scripts/generate_types.rb --check
+      - name: Lint, syntax and unit tests
+        run: bundle exec rake test rubocop
+
+  integration:
+    name: Integration (Foreman ${{ matrix.foreman }}, OpenVox ${{ matrix.openvox }})
+    runs-on: ubuntu-24.04
+    needs: unit
+    strategy:
+      fail-fast: false
+      matrix:
+        # Foreman 5.0 images need an x86-64-v3 CPU (AVX2)
+        foreman: ['3.19.1', '5.0.1']
+        openvox: ['8', '9']
+    steps:
+      - uses: actions/checkout@v5
+      - name: Apply the test manifests against Foreman
+        run: scripts/integration-test.sh ${{ matrix.foreman }} ${{ matrix.openvox }}

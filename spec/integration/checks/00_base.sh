@@ -1,0 +1,10 @@
+# shellcheck shell=sh
+check settings 'name = entries_per_page' 'r["value"] == 50'
+check settings 'name = default_location' 'r["value"] == "Europe/Berlin"'
+show locations 'title = "Europe/Berlin"' 'd["parent_id"] && d["description"] == "Berlin office"'
+show organizations 'name = "Example Org"' 'd["parameters"].map { |p| p["name"] }.sort == %w[org_list org_param]'
+check common_parameters 'name = ntp_servers' 'r["parameter_type"] == "array" && r["value"] == %w[ntp1.example.com ntp2.example.com]'
+check common_parameters 'name = second_connection_param' 'r["value"] == "set through the connection second"'
+show users 'login = jdoe' 'd["roles"].map { |x| x["name"] }.include?("Hostgroup viewer") && d["default_location"]["title"] == "Europe/Berlin"'
+show roles 'name = "Hostgroup viewer"' 'd["filters"].size == 3'
+show usergroups 'name = admins' 'd["admin"] == true && d["users"].map { |u| u["login"] } == ["jdoe"]'

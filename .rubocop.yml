@@ -1,0 +1,15 @@
+---
+inherit_gem:
+  voxpupuli-test: rubocop.yml
+
+# puppet-strings only documents Resource API types written as plain literals
+# (no %w[] arrays).
+Style/WordArray:
+  Exclude:
+    - lib/puppet/type/**/*.rb
+
+# The insync? of Resource API providers returns nil to fall back to
+# Puppet's own comparison.
+Style/ReturnNilInPredicateMethodDefinition:
+  Exclude:
+    - lib/puppet_x/manage_foreman/**/*.rb
