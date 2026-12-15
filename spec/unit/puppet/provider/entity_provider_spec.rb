@@ -163,6 +163,17 @@ describe 'foremanapi providers' do
     end
   end
 
+  describe 'foremanapi_hostgroup references the server does not know' do
+    let(:provider) { load_provider('foremanapi_hostgroup').new }
+    let(:name) { { name: 'Base', connection: 'default' } }
+
+    it 'does not compare them' do
+      # The apidoc of the tests has no foreman_openscap.
+      expect(provider.insync?(context, name, :openscap_proxy, {}, name.merge(openscap_proxy: 'proxy.example.com'))).to be(true)
+      expect(provider.insync?(context, name, :domain, { domain: 'a.example.com' }, name.merge(domain: 'b.example.com'))).to be_nil
+    end
+  end
+
   describe 'foremanapi_provisioning_template' do
     let(:provider) { load_provider('foremanapi_provisioning_template').new }
     let(:name) { { name: 'Example', connection: 'default' } }

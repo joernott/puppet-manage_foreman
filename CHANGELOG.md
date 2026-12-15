@@ -13,7 +13,8 @@
   collection (e.g. `foremanapi_common_parameter`, `foremanapi_ptable`, a
   subnet's `from` and `dhcp`); provisioning templates have `template_kind` and
   `snippet`. LDAP sources: `cacert` (Foreman 5.0) and `server_type => netiq`.
-* Attributes the Foreman version does not know are not compared.
+* Attributes and references the Foreman server does not know (older
+  version, missing plugin) are not compared.
 * Encrypted settings such as `root_pass` no longer change on every run.
 * Users and external user groups are applied after the LDAP source they name.
 * A setting that Foreman does not have (e.g. of a plugin that is not

@@ -424,14 +424,15 @@ module PuppetX
         {}
       end
 
-      # Plain values the server's API does not accept, such as `cacert` of LDAP
-      # sources before Foreman 5.0, cannot be set (the payload drops them with
+      # Values the server's API does not accept, such as `cacert` of LDAP
+      # sources before Foreman 5.0 or the remote execution proxies of a subnet
+      # without that plugin, cannot be set (the payload drops them with
       # a warning), so they are not compared either.
-      PLAIN_TYPES = [nil, :string, :integer, :boolean, :text].freeze
+      CHECKED_TYPES = [nil, :string, :integer, :boolean, :text, :entity, :entity_list].freeze
 
       def unsupported_attribute?(key, attribute, should_hash)
         return false if should_hash[key].nil? || attribute[:custom] || attribute[:read_only] || attribute[:create_only]
-        return false unless PLAIN_TYPES.include?(attribute[:type])
+        return false unless CHECKED_TYPES.include?(attribute[:type])
 
         !RunState.api(should_hash[:connection] || 'default').supports?(resource_name, 'update', field_of(key, attribute))
       rescue UnsupportedError
