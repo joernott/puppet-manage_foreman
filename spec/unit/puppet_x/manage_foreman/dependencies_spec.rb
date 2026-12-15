@@ -64,6 +64,12 @@ describe PuppetX::ManageForeman::Dependencies do
     expect(edges(hostgroup)).to eq([])
   end
 
+  it 'orders external user groups after their LDAP authentication source' do
+    add(:foremanapi_auth_source_ldap, 'ldap.example.com')
+    group = add(:foremanapi_external_usergroup, 'Admins/foreman-admins', auth_source: 'ldap.example.com')
+    expect(edges(group)).to include(['Foremanapi_auth_source_ldap[ldap.example.com]', 'Foremanapi_external_usergroup[Admins/foreman-admins]'])
+  end
+
   describe 'associations declared on both sides' do
     it 'follows the side that declares the association' do
       add(:foremanapi_provisioning_template, 'Preseed')

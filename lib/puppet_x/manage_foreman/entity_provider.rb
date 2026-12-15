@@ -107,12 +107,17 @@ module PuppetX
       def update(context, name, should)
         ctx = session(context, name[:connection])
         entity, current = current_state(ctx, name)
-        raise NotFoundError, "#{type_name} #{name.inspect} vanished" unless entity
+        raise NotFoundError, missing_message(name) unless entity
 
         payload = build_payload(ctx, should, current)
         entity = update_entity(ctx, name, entity, payload, should) unless payload.empty?
         after_save(ctx, name, entity, should, current)
         flush_warnings(ctx)
+      end
+
+      # The error for an object that is gone when it is updated.
+      def missing_message(name)
+        "#{type_name} #{name.inspect} vanished"
       end
 
       def delete(context, name)

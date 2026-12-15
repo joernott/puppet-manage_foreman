@@ -229,5 +229,13 @@ describe 'foremanapi providers' do
       provider.set(context, name => { is: name.merge(value: 20, settings_type: 'integer'), should: name.merge(value: 50) })
       expect(update).to have_been_requested
     end
+
+    it 'names a missing setting instead of updating it' do
+      stub_index('settings', [], search: 'name = "puppetdb_enabled"')
+      missing = { name: 'puppetdb_enabled', connection: 'default' }
+      allow(context).to receive(:updating).with(missing).and_yield
+      expect { provider.set(context, missing => { is: missing, should: missing.merge(value: true) }) }
+        .to raise_error(PuppetX::ManageForeman::NotFoundError, %r{'\[default\] puppetdb_enabled' does not exist.*plugin})
+    end
   end
 end

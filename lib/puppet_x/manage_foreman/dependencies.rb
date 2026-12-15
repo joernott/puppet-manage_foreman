@@ -33,6 +33,13 @@ module PuppetX
         'authorize_login_delegation_auth_source_user_autocreate' => :foremanapi_auth_source_ldap,
       }.freeze
 
+      # API resources that no type is named after, and the type whose
+      # objects references to them name (auth_source of users and external
+      # user groups).
+      RESOURCE_TYPES = {
+        'auth_sources' => :foremanapi_auth_source_ldap,
+      }.freeze
+
       class << self
         # Adds the autorequire and autobefore rules to a generated type, and
         # keeps titles intact (see manifest_title).
@@ -80,7 +87,7 @@ module PuppetX
 
         # @return [Hash{String => Symbol}] API resource => the type managing its objects
         def resource_types
-          @resource_types ||= Specs.all.each_with_object({}) do |(name, spec), map|
+          @resource_types ||= Specs.all.each_with_object(RESOURCE_TYPES.dup) do |(name, spec), map|
             next unless (spec[:kind] || :entity) == :entity
 
             map[spec[:resource]] ||= name

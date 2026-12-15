@@ -13,10 +13,17 @@ module PuppetX
           name = name_hash(name)
           should = change[:should]
           is = change.key?(:is) ? change[:is] : get(context, [name]).first
-          raise NotFoundError, "#{type_name} '#{title_of(name.merge(should || {}))}' does not exist on connection '#{name[:connection]}'" if is.nil?
+          raise NotFoundError, missing_message(name.merge(should || {})) if is.nil?
 
           context.updating(name) { update(context, name, should) }
         end
+      end
+
+      # Singletons come from Foreman and its plugins and are never created,
+      # so a missing one usually belongs to a plugin that is not installed.
+      def missing_message(name)
+        "#{type_name} '#{title_of(name)}' does not exist on connection '#{name[:connection] || 'default'}' " \
+          '(is the Foreman plugin that adds it installed?)'
       end
 
       def resource_from(ctx, entity, name)
