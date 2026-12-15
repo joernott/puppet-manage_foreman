@@ -19,3 +19,5 @@
 * Users and external user groups are applied after the LDAP source they name.
 * A setting that Foreman does not have (e.g. of a plugin that is not
   installed) fails with a clear error instead of "vanished".
+* Parameter `config` of the class `manage_foreman`: Foreman objects from
+  Hiera, keyed by type name without the `foremanapi_` prefix.

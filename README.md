@@ -102,6 +102,35 @@ A resource uses another connection when its title starts with
 The module talks to the API directly (Ruby on the agent); it needs no Ansible,
 hammer or extra gems.
 
+### Objects from Hiera
+
+The parameter `config` declares Foreman objects from Hiera. Its keys are the
+type names without the `foremanapi_` prefix, which map titles to the
+attributes of the resources. Passwords (`password`, `account_password`,
+`root_pass`) may be plain strings (e.g. decrypted by hiera-eyaml): the class
+wraps them as Sensitive.
+
+```yaml
+manage_foreman::username: 'admin'
+manage_foreman::config:
+  organization:
+    'Example Org':
+      description: 'Example organization'
+  auth_source_ldap:
+    'ldap.example.com':
+      host: 'ldap.example.com'
+      account_password: "%{lookup('ldap_bind_password')}"
+  hostgroup:
+    'Base/Web':
+      operatingsystem: 'Debian 13'
+      organizations:
+        - 'Example Org'
+```
+
+The objects belong to the class `manage_foreman`, so a profile that installs
+Foreman can order them after the installation with
+`Class['foreman'] -> Class['manage_foreman']`.
+
 ## Usage
 
 ```puppet

@@ -39,6 +39,24 @@
 # @param connections
 #   Additional named connections. The name `default` is reserved for the
 #   connection described by the top-level parameters.
+# @param config
+#   Foreman objects to manage, for Hiera: the name of a foremanapi_* type
+#   without the prefix (`hostgroup`, `setting`, ...) maps titles to the
+#   attributes of the resource. Puppet orders the objects by the objects they
+#   reference. Passwords (`password`, `account_password`, `root_pass`) may be
+#   plain strings: they are wrapped as Sensitive.
+#
+# @example Foreman objects in Hiera
+#   manage_foreman::username: 'admin'
+#   manage_foreman::config:
+#     organization:
+#       'Example Org':
+#         description: 'Example organization'
+#     hostgroup:
+#       'Base/Web':
+#         operatingsystem: 'Debian 13'
+#         organizations:
+#           - 'Example Org'
 class manage_foreman (
   Pattern[/\Ahttps?:\/\/\S+\z/] $url = "https://${facts['networking']['fqdn']}",
   Optional[String[1]] $username = undef,
@@ -51,6 +69,7 @@ class manage_foreman (
   Integer[0] $retries = 3,
   Integer[1] $task_timeout = 600,
   Hash[Pattern[/\A[a-z0-9_]+\z/], Manage_foreman::Connection] $connections = {},
+  Hash[Pattern[/\A[a-z_]+\z/], Hash[String[1], Hash[String[1], Any]]] $config = {},
 ) {
   if 'default' in $connections {
     fail('manage_foreman: use the top-level parameters for the connection "default", not $connections')
@@ -91,5 +110,18 @@ class manage_foreman (
     group   => 'root',
     mode    => '0600',
     content => Sensitive(manage_foreman::to_yaml({ 'connections' => $all })),
+  }
+
+  # The secret attributes of the types (spec/classes checks the list).
+  $secrets = ['account_password', 'password', 'root_pass']
+  $config.each |$type, $resources| {
+    $resources.each |$title, $attributes| {
+      $values = $attributes.map |$key, $value| {
+        [$key, if $key in $secrets and $value =~ String { Sensitive($value) } else { $value }]
+      }
+      Resource["foremanapi_${type}"] { $title:
+        * => Hash($values),
+      }
+    }
   }
 }

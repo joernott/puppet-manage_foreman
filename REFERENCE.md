@@ -85,6 +85,21 @@ class { 'manage_foreman':
 }
 ```
 
+##### Foreman objects in Hiera
+
+```puppet
+manage_foreman::username: 'admin'
+manage_foreman::config:
+  organization:
+    'Example Org':
+      description: 'Example organization'
+  hostgroup:
+    'Base/Web':
+      operatingsystem: 'Debian 13'
+      organizations:
+        - 'Example Org'
+```
+
 #### Parameters
 
 The following parameters are available in the `manage_foreman` class:
@@ -100,6 +115,7 @@ The following parameters are available in the `manage_foreman` class:
 * [`retries`](#-manage_foreman--retries)
 * [`task_timeout`](#-manage_foreman--task_timeout)
 * [`connections`](#-manage_foreman--connections)
+* [`config`](#-manage_foreman--config)
 
 ##### <a name="-manage_foreman--url"></a>`url`
 
@@ -190,6 +206,18 @@ Data type: `Hash[Pattern[/\A[a-z0-9_]+\z/], Manage_foreman::Connection]`
 
 Additional named connections. The name `default` is reserved for the
 connection described by the top-level parameters.
+
+Default value: `{}`
+
+##### <a name="-manage_foreman--config"></a>`config`
+
+Data type: `Hash[Pattern[/\A[a-z_]+\z/], Hash[String[1], Hash[String[1], Any]]]`
+
+Foreman objects to manage, for Hiera: the name of a foremanapi_* type
+without the prefix (`hostgroup`, `setting`, ...) maps titles to the
+attributes of the resource. Puppet orders the objects by the objects they
+reference. Passwords (`password`, `account_password`, `root_pass`) may be
+plain strings: they are wrapped as Sensitive.
 
 Default value: `{}`
 
