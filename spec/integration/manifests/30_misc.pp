@@ -15,7 +15,7 @@ foremanapi_bookmark { 'hosts/Web servers':
   public => true,
 }
 
-foremanapi_hardware_model { 'Example 1000':
+foremanapi_model { 'Example 1000':
   vendor_class => 'Example Inc.',
   info         => 'Test model',
 }

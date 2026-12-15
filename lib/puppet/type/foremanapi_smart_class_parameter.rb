@@ -109,7 +109,7 @@ Puppet::ResourceApi.register_type(
     },
     override_values: {
       type: 'Optional[Array[Struct[{ match => String[1], Optional[value] => Data, Optional[omit] => Boolean }]]]',
-      desc: 'Override values. The list is complete: other override values are removed. Use foremanapi_smart_class_parameter_override_value to manage single values instead.',
+      desc: 'Override values. The list is complete: other override values are removed. Use foremanapi_override_value to manage single values instead.',
     },
   },
 )

@@ -110,11 +110,11 @@ module PuppetX
                user_data: { type: :boolean, desc: 'Whether the image supports user data (cloud-init).' },
              })
 
-      define(:foremanapi_hardware_model,
+      define(:foremanapi_model,
              resource: 'models',
              summary: 'Manages a hardware model.',
              example: <<~EX,
-               foremanapi_hardware_model { 'PowerEdge R660':
+               foremanapi_model { 'PowerEdge R660':
                  vendor_class => 'Dell Inc.',
                }
              EX
@@ -171,8 +171,8 @@ module PuppetX
                verify_ssl: { type: :boolean, desc: 'Whether to verify the TLS certificate of the target.' },
                ssl_ca_certs: { type: :text, desc: 'CA certificates (PEM) to verify the target with.' },
                proxy_authorization: { type: :boolean, desc: 'Whether to authenticate with the client certificate of the smart proxy.' },
-               webhook_username: { field: 'user', desc: 'User for basic authentication.' },
-               webhook_password: { field: 'password', secret: true, puppet: 'Optional[Sensitive[String[1]]]', desc: 'Password for basic authentication.' },
+               user: { desc: 'User for basic authentication.' },
+               password: { secret: true, puppet: 'Optional[Sensitive[String[1]]]', desc: 'Password for basic authentication.' },
              })
 
       define(:foremanapi_job_template,

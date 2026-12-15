@@ -50,11 +50,11 @@ Puppet::ResourceApi.register_type(
       type: 'Optional[String]',
       desc: 'URL of the proxy. Required when creating.',
     },
-    proxy_username: {
+    username: {
       type: 'Optional[String]',
       desc: 'User for the proxy.',
     },
-    proxy_password: {
+    password: {
       type: 'Optional[Sensitive[String[1]]]',
       desc: 'Password for the proxy.',
     },

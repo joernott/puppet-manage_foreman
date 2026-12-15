@@ -158,6 +158,7 @@ module PuppetX
         return nil unless attribute
         # write-only values cannot be compared, they are sent with other changes
         return true if attribute[:secret] || attribute[:write_only]
+        return true if unsupported_attribute?(property, attribute, should_hash)
 
         should = should_hash[property]
         is = is_hash[property]
@@ -416,6 +417,20 @@ module PuppetX
 
       def reference_scope(_ctx, _attribute)
         {}
+      end
+
+      # Plain values the server's API does not accept, such as `cacert` of LDAP
+      # sources before Foreman 5.0, cannot be set (the payload drops them with
+      # a warning), so they are not compared either.
+      PLAIN_TYPES = [nil, :string, :integer, :boolean, :text].freeze
+
+      def unsupported_attribute?(key, attribute, should_hash)
+        return false if should_hash[key].nil? || attribute[:custom] || attribute[:read_only] || attribute[:create_only]
+        return false unless PLAIN_TYPES.include?(attribute[:type])
+
+        !RunState.api(should_hash[:connection] || 'default').supports?(resource_name, 'update', field_of(key, attribute))
+      rescue UnsupportedError
+        false
       end
 
       def field_of(key, attribute)

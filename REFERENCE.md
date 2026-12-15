@@ -13,30 +13,31 @@
 * [`foremanapi_architecture`](#foremanapi_architecture): Manages an architecture.
 * [`foremanapi_auth_source_ldap`](#foremanapi_auth_source_ldap): Manages an LDAP authentication source.
 * [`foremanapi_bookmark`](#foremanapi_bookmark): Manages a bookmark (saved search).
+* [`foremanapi_common_parameter`](#foremanapi_common_parameter): Manages a global parameter.
 * [`foremanapi_compute_attribute`](#foremanapi_compute_attribute): Manages the VM attributes of a compute profile on a compute resource.
 * [`foremanapi_compute_profile`](#foremanapi_compute_profile): Manages a compute profile.
 * [`foremanapi_compute_resource`](#foremanapi_compute_resource): Manages a compute resource (virtualization or cloud provider).
 * [`foremanapi_config_group`](#foremanapi_config_group): Manages a Puppet config group (plugin foreman_puppet).
 * [`foremanapi_discovery_rule`](#foremanapi_discovery_rule): Manages a discovery rule (plugin foreman_discovery).
 * [`foremanapi_domain`](#foremanapi_domain): Manages a domain.
+* [`foremanapi_environment`](#foremanapi_environment): Manages a Puppet environment (plugin foreman_puppet).
 * [`foremanapi_external_usergroup`](#foremanapi_external_usergroup): Links a Foreman user group to a group of an authentication source.
-* [`foremanapi_global_parameter`](#foremanapi_global_parameter): Manages a global parameter.
-* [`foremanapi_hardware_model`](#foremanapi_hardware_model): Manages a hardware model.
 * [`foremanapi_host`](#foremanapi_host): Manages a host.
 * [`foremanapi_host_power`](#foremanapi_host_power): Manages the power state of a host through its BMC or compute resource.
 * [`foremanapi_hostgroup`](#foremanapi_hostgroup): Manages a host group.
 * [`foremanapi_http_proxy`](#foremanapi_http_proxy): Manages an HTTP proxy Foreman uses for outgoing requests.
 * [`foremanapi_image`](#foremanapi_image): Manages an image of a compute resource.
-* [`foremanapi_installation_medium`](#foremanapi_installation_medium): Manages an installation medium.
 * [`foremanapi_job_invocation`](#foremanapi_job_invocation): Runs a remote execution job when notified (plugin foreman_remote_execution).
 * [`foremanapi_job_template`](#foremanapi_job_template): Manages a remote execution job template (plugin foreman_remote_execution).
 * [`foremanapi_location`](#foremanapi_location): Manages a Foreman location.
+* [`foremanapi_medium`](#foremanapi_medium): Manages an installation medium.
+* [`foremanapi_model`](#foremanapi_model): Manages a hardware model.
 * [`foremanapi_operatingsystem`](#foremanapi_operatingsystem): Manages a Foreman operating system.
 * [`foremanapi_organization`](#foremanapi_organization): Manages a Foreman organization.
 * [`foremanapi_os_default_template`](#foremanapi_os_default_template): Sets the default template of a kind for an operating system.
-* [`foremanapi_partition_table`](#foremanapi_partition_table): Manages a partition table template.
+* [`foremanapi_override_value`](#foremanapi_override_value): Manages one override value of a smart class parameter (plugin foreman_puppet).
 * [`foremanapi_provisioning_template`](#foremanapi_provisioning_template): Manages a provisioning template.
-* [`foremanapi_puppet_environment`](#foremanapi_puppet_environment): Manages a Puppet environment (plugin foreman_puppet).
+* [`foremanapi_ptable`](#foremanapi_ptable): Manages a partition table template.
 * [`foremanapi_puppetclasses_import`](#foremanapi_puppetclasses_import): Imports Puppet classes from the Puppet server of a smart proxy (plugin foreman_puppet).
 * [`foremanapi_realm`](#foremanapi_realm): Manages a realm (Kerberos/FreeIPA/AD host enrolment).
 * [`foremanapi_role`](#foremanapi_role): Manages a Foreman role and its filters.
@@ -45,7 +46,6 @@
 * [`foremanapi_scap_tailoring_file`](#foremanapi_scap_tailoring_file): Manages a SCAP tailoring file (plugin foreman_openscap).
 * [`foremanapi_setting`](#foremanapi_setting): Manages a Foreman setting.
 * [`foremanapi_smart_class_parameter`](#foremanapi_smart_class_parameter): Configures a smart class parameter (plugin foreman_puppet).
-* [`foremanapi_smart_class_parameter_override_value`](#foremanapi_smart_class_parameter_override_value): Manages one override value of a smart class parameter (plugin foreman_puppet).
 * [`foremanapi_smart_proxy`](#foremanapi_smart_proxy): Registers a smart proxy.
 * [`foremanapi_smart_proxy_refresh`](#foremanapi_smart_proxy_refresh): Refreshes the features of a smart proxy when notified.
 * [`foremanapi_snapshot`](#foremanapi_snapshot): Manages a snapshot of a virtual host (plugin foreman_snapshot_management).
@@ -333,6 +333,12 @@ Data type: `Optional[String]`
 
 Base DN of user searches.
 
+##### `cacert`
+
+Data type: `Optional[String]`
+
+PEM encoded CA certificates that verify the LDAPS server instead of the system trust store. Foreman 5.0 and later; older versions ignore it.
+
 ##### `ensure`
 
 Data type: `Enum[present, absent]`
@@ -391,7 +397,7 @@ LDAP port.
 
 ##### `server_type`
 
-Data type: `Optional[Enum[free_ipa, active_directory, posix]]`
+Data type: `Optional[Enum[free_ipa, active_directory, posix, netiq]]`
 
 Type of the LDAP server.
 
@@ -510,6 +516,78 @@ _*this data type contains a regex that may not be accurately reflected in genera
 The page the bookmark belongs to, e.g. `hosts`.
 
 ##### <a name="-foremanapi_bookmark--name"></a>`name`
+
+namevar
+
+Data type: `String[1]`
+
+The name.
+
+### <a name="foremanapi_common_parameter"></a>`foremanapi_common_parameter`
+
+Prefix the title with `[connection] ` to manage the object on another
+connection of the class manage_foreman.
+
+#### Examples
+
+##### Usage
+
+```puppet
+foremanapi_common_parameter { 'ntp_servers':
+  value          => ['ntp1.example.com', 'ntp2.example.com'],
+  parameter_type => 'array',
+}
+```
+
+#### Properties
+
+The following properties are available in the `foremanapi_common_parameter` type.
+
+##### `ensure`
+
+Data type: `Enum[present, absent]`
+
+Whether the object should exist.
+
+Default value: `present`
+
+##### `hidden_value`
+
+Data type: `Optional[Boolean]`
+
+Whether the value is hidden in the UI.
+
+##### `parameter_type`
+
+Data type: `Optional[Enum[string, boolean, integer, real, array, hash, yaml, json]]`
+
+Type of the value (default `string`).
+
+##### `value`
+
+Data type: `Optional[Data]`
+
+The value. Arrays and hashes are stored as JSON.
+
+#### Parameters
+
+The following parameters are available in the `foremanapi_common_parameter` type.
+
+* [`connection`](#-foremanapi_common_parameter--connection)
+* [`name`](#-foremanapi_common_parameter--name)
+
+##### <a name="-foremanapi_common_parameter--connection"></a>`connection`
+
+namevar
+
+Data type: `Pattern[/\A[a-z0-9_]+\z/]`
+_*this data type contains a regex that may not be accurately reflected in generated documentation_
+
+The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
+
+Default value: `default`
+
+##### <a name="-foremanapi_common_parameter--name"></a>`name`
 
 namevar
 
@@ -1054,8 +1132,8 @@ connection of the class manage_foreman.
 
 ```puppet
 foremanapi_domain { 'example.com':
-  description   => 'Example domain',
-  dns_proxy     => 'foreman.example.com',
+  fullname      => 'Example domain',
+  dns           => 'foreman.example.com',
   organizations => ['Example Org'],
   locations     => ['Europe/Berlin'],
 }
@@ -1065,13 +1143,7 @@ foremanapi_domain { 'example.com':
 
 The following properties are available in the `foremanapi_domain` type.
 
-##### `description`
-
-Data type: `Optional[String]`
-
-Full name or description of the domain.
-
-##### `dns_proxy`
+##### `dns`
 
 Data type: `Optional[String[1]]`
 
@@ -1084,6 +1156,12 @@ Data type: `Enum[present, absent]`
 Whether the object should exist.
 
 Default value: `present`
+
+##### `fullname`
+
+Data type: `Optional[String]`
+
+Full name or description of the domain.
 
 ##### `locations`
 
@@ -1127,6 +1205,75 @@ The connection of the class manage_foreman to use. Titles starting with `[name] 
 Default value: `default`
 
 ##### <a name="-foremanapi_domain--name"></a>`name`
+
+namevar
+
+Data type: `String[1]`
+
+The name.
+
+### <a name="foremanapi_environment"></a>`foremanapi_environment`
+
+Prefix the title with `[connection] ` to manage the object on another
+connection of the class manage_foreman.
+
+Needs the API of the Foreman plugin `puppet`; Puppet reports an error on
+servers without it.
+
+#### Examples
+
+##### Usage
+
+```puppet
+foremanapi_environment { 'production':
+  organizations => ['Example Org'],
+  locations     => ['Europe/Berlin'],
+}
+```
+
+#### Properties
+
+The following properties are available in the `foremanapi_environment` type.
+
+##### `ensure`
+
+Data type: `Enum[present, absent]`
+
+Whether the object should exist.
+
+Default value: `present`
+
+##### `locations`
+
+Data type: `Optional[Array[String[1]]]`
+
+Locations the object belongs to (titles, e.g. `Europe/Berlin`).
+
+##### `organizations`
+
+Data type: `Optional[Array[String[1]]]`
+
+Organizations the object belongs to.
+
+#### Parameters
+
+The following parameters are available in the `foremanapi_environment` type.
+
+* [`connection`](#-foremanapi_environment--connection)
+* [`name`](#-foremanapi_environment--name)
+
+##### <a name="-foremanapi_environment--connection"></a>`connection`
+
+namevar
+
+Data type: `Pattern[/\A[a-z0-9_]+\z/]`
+_*this data type contains a regex that may not be accurately reflected in generated documentation_
+
+The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
+
+Default value: `default`
+
+##### <a name="-foremanapi_environment--name"></a>`name`
 
 namevar
 
@@ -1203,149 +1350,6 @@ namevar
 Data type: `String[1]`
 
 The Foreman user group.
-
-### <a name="foremanapi_global_parameter"></a>`foremanapi_global_parameter`
-
-Prefix the title with `[connection] ` to manage the object on another
-connection of the class manage_foreman.
-
-#### Examples
-
-##### Usage
-
-```puppet
-foremanapi_global_parameter { 'ntp_servers':
-  value          => ['ntp1.example.com', 'ntp2.example.com'],
-  parameter_type => 'array',
-}
-```
-
-#### Properties
-
-The following properties are available in the `foremanapi_global_parameter` type.
-
-##### `ensure`
-
-Data type: `Enum[present, absent]`
-
-Whether the object should exist.
-
-Default value: `present`
-
-##### `hidden_value`
-
-Data type: `Optional[Boolean]`
-
-Whether the value is hidden in the UI.
-
-##### `parameter_type`
-
-Data type: `Optional[Enum[string, boolean, integer, real, array, hash, yaml, json]]`
-
-Type of the value (default `string`).
-
-##### `value`
-
-Data type: `Optional[Data]`
-
-The value. Arrays and hashes are stored as JSON.
-
-#### Parameters
-
-The following parameters are available in the `foremanapi_global_parameter` type.
-
-* [`connection`](#-foremanapi_global_parameter--connection)
-* [`name`](#-foremanapi_global_parameter--name)
-
-##### <a name="-foremanapi_global_parameter--connection"></a>`connection`
-
-namevar
-
-Data type: `Pattern[/\A[a-z0-9_]+\z/]`
-_*this data type contains a regex that may not be accurately reflected in generated documentation_
-
-The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
-
-Default value: `default`
-
-##### <a name="-foremanapi_global_parameter--name"></a>`name`
-
-namevar
-
-Data type: `String[1]`
-
-The name.
-
-### <a name="foremanapi_hardware_model"></a>`foremanapi_hardware_model`
-
-Prefix the title with `[connection] ` to manage the object on another
-connection of the class manage_foreman.
-
-#### Examples
-
-##### Usage
-
-```puppet
-foremanapi_hardware_model { 'PowerEdge R660':
-  vendor_class => 'Dell Inc.',
-}
-```
-
-#### Properties
-
-The following properties are available in the `foremanapi_hardware_model` type.
-
-##### `ensure`
-
-Data type: `Enum[present, absent]`
-
-Whether the object should exist.
-
-Default value: `present`
-
-##### `hardware_model`
-
-Data type: `Optional[String]`
-
-Hardware model name.
-
-##### `info`
-
-Data type: `Optional[String]`
-
-Description.
-
-##### `vendor_class`
-
-Data type: `Optional[String]`
-
-Vendor class.
-
-#### Parameters
-
-The following parameters are available in the `foremanapi_hardware_model` type.
-
-* [`connection`](#-foremanapi_hardware_model--connection)
-* [`name`](#-foremanapi_hardware_model--name)
-
-##### <a name="-foremanapi_hardware_model--connection"></a>`connection`
-
-namevar
-
-Data type: `Pattern[/\A[a-z0-9_]+\z/]`
-_*this data type contains a regex that may not be accurately reflected in generated documentation_
-
-The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
-
-Default value: `default`
-
-##### <a name="-foremanapi_hardware_model--name"></a>`name`
-
-namevar
-
-Data type: `String[1]`
-
-The name.
 
 ### <a name="foremanapi_host"></a>`foremanapi_host`
 
@@ -1484,6 +1488,12 @@ Data type: `Optional[String[1]]`
 
 Installation medium.
 
+##### `model`
+
+Data type: `Optional[String[1]]`
+
+Hardware model.
+
 ##### `openscap_proxy`
 
 Data type: `Optional[String[1]]`
@@ -1557,7 +1567,7 @@ Puppet classes (plugin foreman_puppet). They must have been imported, see forema
 
 ##### `pxe_loader`
 
-Data type: `Optional[Enum['PXELinux BIOS', 'PXELinux UEFI', 'Grub UEFI', 'Grub2 BIOS', 'Grub2 ELF', 'Grub2 UEFI', 'Grub2 UEFI SecureBoot', 'Grub2 UEFI HTTP', 'Grub2 UEFI HTTPS', 'Grub2 UEFI HTTPS SecureBoot', 'iPXE Embedded', 'iPXE UEFI HTTP', 'iPXE Chain BIOS', 'iPXE Chain UEFI', 'None']]`
+Data type: `Optional[Enum['PXELinux BIOS', 'PXELinux UEFI', 'Grub2 BIOS', 'Grub2 ELF', 'Grub2 UEFI', 'Grub2 UEFI SecureBoot', 'Grub2 UEFI HTTP', 'Grub2 UEFI HTTPS', 'Grub2 UEFI HTTPS SecureBoot', 'iPXE Embedded', 'iPXE UEFI HTTP', 'iPXE Chain BIOS', 'iPXE Chain UEFI', 'None']]`
 
 PXE loader.
 
@@ -1828,7 +1838,7 @@ Puppet classes (plugin foreman_puppet). They must have been imported, see forema
 
 ##### `pxe_loader`
 
-Data type: `Optional[Enum['PXELinux BIOS', 'PXELinux UEFI', 'Grub UEFI', 'Grub2 BIOS', 'Grub2 ELF', 'Grub2 UEFI', 'Grub2 UEFI SecureBoot', 'Grub2 UEFI HTTP', 'Grub2 UEFI HTTPS', 'Grub2 UEFI HTTPS SecureBoot', 'iPXE Embedded', 'iPXE UEFI HTTP', 'iPXE Chain BIOS', 'iPXE Chain UEFI', 'None']]`
+Data type: `Optional[Enum['PXELinux BIOS', 'PXELinux UEFI', 'Grub2 BIOS', 'Grub2 ELF', 'Grub2 UEFI', 'Grub2 UEFI SecureBoot', 'Grub2 UEFI HTTP', 'Grub2 UEFI HTTPS', 'Grub2 UEFI HTTPS SecureBoot', 'iPXE Embedded', 'iPXE UEFI HTTP', 'iPXE Chain BIOS', 'iPXE Chain UEFI', 'None']]`
 
 PXE loader.
 
@@ -1921,23 +1931,23 @@ Data type: `Optional[Array[String[1]]]`
 
 Organizations the object belongs to.
 
-##### `proxy_password`
+##### `password`
 
 Data type: `Optional[Sensitive[String[1]]]`
 
 Password for the proxy.
-
-##### `proxy_username`
-
-Data type: `Optional[String]`
-
-User for the proxy.
 
 ##### `url`
 
 Data type: `Optional[String]`
 
 URL of the proxy. Required when creating.
+
+##### `username`
+
+Data type: `Optional[String]`
+
+User for the proxy.
 
 #### Parameters
 
@@ -2062,93 +2072,6 @@ The connection of the class manage_foreman to use. Titles starting with `[name] 
 Default value: `default`
 
 ##### <a name="-foremanapi_image--name"></a>`name`
-
-namevar
-
-Data type: `String[1]`
-
-The name.
-
-### <a name="foremanapi_installation_medium"></a>`foremanapi_installation_medium`
-
-Prefix the title with `[connection] ` to manage the object on another
-connection of the class manage_foreman.
-
-#### Examples
-
-##### Usage
-
-```puppet
-foremanapi_installation_medium { 'Debian mirror':
-  path             => 'http://deb.debian.org/debian',
-  os_family        => 'Debian',
-  operatingsystems => ['Debian 13'],
-  organizations    => ['Example Org'],
-  locations        => ['Europe/Berlin'],
-}
-```
-
-#### Properties
-
-The following properties are available in the `foremanapi_installation_medium` type.
-
-##### `ensure`
-
-Data type: `Enum[present, absent]`
-
-Whether the object should exist.
-
-Default value: `present`
-
-##### `locations`
-
-Data type: `Optional[Array[String[1]]]`
-
-Locations the object belongs to (titles, e.g. `Europe/Berlin`).
-
-##### `operatingsystems`
-
-Data type: `Optional[Array[String[1]]]`
-
-Operating systems (titles) the object is associated with. Foreman stores the association once, so declare it either here or on the operating system, or identically on both sides.
-
-##### `organizations`
-
-Data type: `Optional[Array[String[1]]]`
-
-Organizations the object belongs to.
-
-##### `os_family`
-
-Data type: `Optional[Enum['AIX', 'Altlinux', 'Archlinux', 'Coreos', 'Debian', 'Fcos', 'Freebsd', 'Gentoo', 'Junos', 'NXOS', 'Rancheros', 'Redhat', 'Rhcos', 'Solaris', 'Suse', 'VRP', 'Windows', 'Xenserver']]`
-
-Operating system family.
-
-##### `path`
-
-Data type: `Optional[String]`
-
-URL of the medium, may contain `$version`, `$major`, `$minor` and `$arch`. Required when creating.
-
-#### Parameters
-
-The following parameters are available in the `foremanapi_installation_medium` type.
-
-* [`connection`](#-foremanapi_installation_medium--connection)
-* [`name`](#-foremanapi_installation_medium--name)
-
-##### <a name="-foremanapi_installation_medium--connection"></a>`connection`
-
-namevar
-
-Data type: `Pattern[/\A[a-z0-9_]+\z/]`
-_*this data type contains a regex that may not be accurately reflected in generated documentation_
-
-The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
-
-Default value: `default`
-
-##### <a name="-foremanapi_installation_medium--name"></a>`name`
 
 namevar
 
@@ -2521,6 +2444,164 @@ Data type: `String[1]`
 
 The name.
 
+### <a name="foremanapi_medium"></a>`foremanapi_medium`
+
+Prefix the title with `[connection] ` to manage the object on another
+connection of the class manage_foreman.
+
+#### Examples
+
+##### Usage
+
+```puppet
+foremanapi_medium { 'Debian mirror':
+  path             => 'http://deb.debian.org/debian',
+  os_family        => 'Debian',
+  operatingsystems => ['Debian 13'],
+  organizations    => ['Example Org'],
+  locations        => ['Europe/Berlin'],
+}
+```
+
+#### Properties
+
+The following properties are available in the `foremanapi_medium` type.
+
+##### `ensure`
+
+Data type: `Enum[present, absent]`
+
+Whether the object should exist.
+
+Default value: `present`
+
+##### `locations`
+
+Data type: `Optional[Array[String[1]]]`
+
+Locations the object belongs to (titles, e.g. `Europe/Berlin`).
+
+##### `operatingsystems`
+
+Data type: `Optional[Array[String[1]]]`
+
+Operating systems (titles) the object is associated with. Foreman stores the association once, so declare it either here or on the operating system, or identically on both sides.
+
+##### `organizations`
+
+Data type: `Optional[Array[String[1]]]`
+
+Organizations the object belongs to.
+
+##### `os_family`
+
+Data type: `Optional[Enum['AIX', 'Altlinux', 'Archlinux', 'Coreos', 'Debian', 'Fcos', 'Freebsd', 'Gentoo', 'Junos', 'NXOS', 'Rancheros', 'Redhat', 'Rhcos', 'Solaris', 'Suse', 'VRP', 'Windows', 'Xenserver']]`
+
+Operating system family.
+
+##### `path`
+
+Data type: `Optional[String]`
+
+URL of the medium, may contain `$version`, `$major`, `$minor` and `$arch`. Required when creating.
+
+#### Parameters
+
+The following parameters are available in the `foremanapi_medium` type.
+
+* [`connection`](#-foremanapi_medium--connection)
+* [`name`](#-foremanapi_medium--name)
+
+##### <a name="-foremanapi_medium--connection"></a>`connection`
+
+namevar
+
+Data type: `Pattern[/\A[a-z0-9_]+\z/]`
+_*this data type contains a regex that may not be accurately reflected in generated documentation_
+
+The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
+
+Default value: `default`
+
+##### <a name="-foremanapi_medium--name"></a>`name`
+
+namevar
+
+Data type: `String[1]`
+
+The name.
+
+### <a name="foremanapi_model"></a>`foremanapi_model`
+
+Prefix the title with `[connection] ` to manage the object on another
+connection of the class manage_foreman.
+
+#### Examples
+
+##### Usage
+
+```puppet
+foremanapi_model { 'PowerEdge R660':
+  vendor_class => 'Dell Inc.',
+}
+```
+
+#### Properties
+
+The following properties are available in the `foremanapi_model` type.
+
+##### `ensure`
+
+Data type: `Enum[present, absent]`
+
+Whether the object should exist.
+
+Default value: `present`
+
+##### `hardware_model`
+
+Data type: `Optional[String]`
+
+Hardware model name.
+
+##### `info`
+
+Data type: `Optional[String]`
+
+Description.
+
+##### `vendor_class`
+
+Data type: `Optional[String]`
+
+Vendor class.
+
+#### Parameters
+
+The following parameters are available in the `foremanapi_model` type.
+
+* [`connection`](#-foremanapi_model--connection)
+* [`name`](#-foremanapi_model--name)
+
+##### <a name="-foremanapi_model--connection"></a>`connection`
+
+namevar
+
+Data type: `Pattern[/\A[a-z0-9_]+\z/]`
+_*this data type contains a regex that may not be accurately reflected in generated documentation_
+
+The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
+
+Default value: `default`
+
+##### <a name="-foremanapi_model--name"></a>`name`
+
+namevar
+
+Data type: `String[1]`
+
+The name.
+
 ### <a name="foremanapi_operatingsystem"></a>`foremanapi_operatingsystem`
 
 The title is the operating system's title, which Foreman takes from the
@@ -2713,7 +2794,6 @@ Parameters as a list of `name`, `value` and optionally `parameter_type` (default
 The following parameters are available in the `foremanapi_organization` type.
 
 * [`connection`](#-foremanapi_organization--connection)
-* [`label`](#-foremanapi_organization--label)
 * [`name`](#-foremanapi_organization--name)
 
 ##### <a name="-foremanapi_organization--connection"></a>`connection`
@@ -2726,12 +2806,6 @@ _*this data type contains a regex that may not be accurately reflected in genera
 The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
 
 Default value: `default`
-
-##### <a name="-foremanapi_organization--label"></a>`label`
-
-Data type: `Optional[String]`
-
-Unique label, defaults to the name. Cannot be changed later.
 
 ##### <a name="-foremanapi_organization--name"></a>`name`
 
@@ -2811,7 +2885,211 @@ Data type: `Enum['Bootdisk', 'cloud-init', finish, host_init_config, 'iPXE', job
 
 Template kind, e.g. `provision` or `PXELinux`.
 
-### <a name="foremanapi_partition_table"></a>`foremanapi_partition_table`
+### <a name="foremanapi_override_value"></a>`foremanapi_override_value`
+
+The title is `class::parameter matcher`, e.g. `profile::ntp::servers
+fqdn=web01.example.com`.
+
+Prefix the title with `[connection] ` to manage the object on another
+connection of the class manage_foreman.
+
+Needs the API of the Foreman plugin `puppet`; Puppet reports an error on
+servers without it.
+
+#### Examples
+
+##### Usage
+
+```puppet
+foremanapi_override_value { 'profile::ntp::servers hostgroup=Base/Debian 13':
+  value => ['ntp2.example.com'],
+}
+```
+
+#### Properties
+
+The following properties are available in the `foremanapi_override_value` type.
+
+##### `ensure`
+
+Data type: `Enum[present, absent]`
+
+Whether the object should exist.
+
+Default value: `present`
+
+##### `omit`
+
+Data type: `Optional[Boolean]`
+
+Whether Foreman leaves the value to Puppet.
+
+##### `value`
+
+Data type: `Optional[Data]`
+
+The value.
+
+#### Parameters
+
+The following parameters are available in the `foremanapi_override_value` type.
+
+* [`connection`](#-foremanapi_override_value--connection)
+* [`match`](#-foremanapi_override_value--match)
+* [`parameter`](#-foremanapi_override_value--parameter)
+* [`puppetclass`](#-foremanapi_override_value--puppetclass)
+
+##### <a name="-foremanapi_override_value--connection"></a>`connection`
+
+namevar
+
+Data type: `Pattern[/\A[a-z0-9_]+\z/]`
+_*this data type contains a regex that may not be accurately reflected in generated documentation_
+
+The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
+
+Default value: `default`
+
+##### <a name="-foremanapi_override_value--match"></a>`match`
+
+namevar
+
+Data type: `String[1]`
+
+Matcher, e.g. `fqdn=web01.example.com` or `hostgroup=Base`.
+
+##### <a name="-foremanapi_override_value--parameter"></a>`parameter`
+
+namevar
+
+Data type: `String[1]`
+
+Name of the parameter.
+
+##### <a name="-foremanapi_override_value--puppetclass"></a>`puppetclass`
+
+namevar
+
+Data type: `String[1]`
+
+Name of the Puppet class.
+
+### <a name="foremanapi_provisioning_template"></a>`foremanapi_provisioning_template`
+
+If neither `template_kind` nor `snippet` is set, the kind is taken from the
+metadata header of the template when it is created (`<%# kind: ... %>`,
+`snippet` for a snippet). Locked templates are unlocked for an update and
+locked again.
+
+Prefix the title with `[connection] ` to manage the object on another
+connection of the class manage_foreman.
+
+#### Examples
+
+##### Usage
+
+```puppet
+foremanapi_provisioning_template { 'Preseed custom finish':
+  template_kind    => 'finish',
+  template         => file('profile/foreman/preseed_finish.erb'),
+  operatingsystems => ['Debian 13'],
+  organizations    => ['Example Org'],
+}
+```
+
+#### Properties
+
+The following properties are available in the `foremanapi_provisioning_template` type.
+
+##### `audit_comment`
+
+Data type: `Optional[String]`
+
+Comment for the audit log of a change.
+
+##### `description`
+
+Data type: `Optional[String]`
+
+Description of the template.
+
+##### `ensure`
+
+Data type: `Enum[present, absent]`
+
+Whether the object should exist.
+
+Default value: `present`
+
+##### `locations`
+
+Data type: `Optional[Array[String[1]]]`
+
+Locations the object belongs to (titles, e.g. `Europe/Berlin`).
+
+##### `locked`
+
+Data type: `Optional[Boolean]`
+
+Whether the template is locked against changes in the UI.
+
+##### `operatingsystems`
+
+Data type: `Optional[Array[String[1]]]`
+
+Operating systems (titles) the object is associated with. Foreman stores the association once, so declare it either here or on the operating system, or identically on both sides.
+
+##### `organizations`
+
+Data type: `Optional[Array[String[1]]]`
+
+Organizations the object belongs to.
+
+##### `snippet`
+
+Data type: `Optional[Boolean]`
+
+Whether the template is a snippet.
+
+##### `template`
+
+Data type: `Optional[String]`
+
+The template. Required when creating.
+
+##### `template_kind`
+
+Data type: `Optional[Enum['Bootdisk', 'cloud-init', finish, host_init_config, 'iPXE', job_template, kexec, 'POAP', provision, 'PXEGrub', 'PXEGrub2', 'PXELinux', registration, script, user_data, 'ZTP']]`
+
+Template kind. Snippets have none.
+
+#### Parameters
+
+The following parameters are available in the `foremanapi_provisioning_template` type.
+
+* [`connection`](#-foremanapi_provisioning_template--connection)
+* [`name`](#-foremanapi_provisioning_template--name)
+
+##### <a name="-foremanapi_provisioning_template--connection"></a>`connection`
+
+namevar
+
+Data type: `Pattern[/\A[a-z0-9_]+\z/]`
+_*this data type contains a regex that may not be accurately reflected in generated documentation_
+
+The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
+
+Default value: `default`
+
+##### <a name="-foremanapi_provisioning_template--name"></a>`name`
+
+namevar
+
+Data type: `String[1]`
+
+The name.
+
+### <a name="foremanapi_ptable"></a>`foremanapi_ptable`
 
 Locked templates are unlocked for an update and locked again.
 
@@ -2823,7 +3101,7 @@ connection of the class manage_foreman.
 ##### Usage
 
 ```puppet
-foremanapi_partition_table { 'Debian LVM':
+foremanapi_ptable { 'Debian LVM':
   layout           => file('profile/foreman/debian_lvm.erb'),
   os_family        => 'Debian',
   operatingsystems => ['Debian 13'],
@@ -2833,7 +3111,7 @@ foremanapi_partition_table { 'Debian LVM':
 
 #### Properties
 
-The following properties are available in the `foremanapi_partition_table` type.
+The following properties are available in the `foremanapi_ptable` type.
 
 ##### `audit_comment`
 
@@ -2899,120 +3177,12 @@ Whether the template is a snippet.
 
 #### Parameters
 
-The following parameters are available in the `foremanapi_partition_table` type.
+The following parameters are available in the `foremanapi_ptable` type.
 
-* [`connection`](#-foremanapi_partition_table--connection)
-* [`name`](#-foremanapi_partition_table--name)
+* [`connection`](#-foremanapi_ptable--connection)
+* [`name`](#-foremanapi_ptable--name)
 
-##### <a name="-foremanapi_partition_table--connection"></a>`connection`
-
-namevar
-
-Data type: `Pattern[/\A[a-z0-9_]+\z/]`
-_*this data type contains a regex that may not be accurately reflected in generated documentation_
-
-The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
-
-Default value: `default`
-
-##### <a name="-foremanapi_partition_table--name"></a>`name`
-
-namevar
-
-Data type: `String[1]`
-
-The name.
-
-### <a name="foremanapi_provisioning_template"></a>`foremanapi_provisioning_template`
-
-If `kind` is not set, it is taken from the metadata header of the template
-(`<%# kind: ... %>`). Locked templates are unlocked for an update and locked
-again.
-
-Prefix the title with `[connection] ` to manage the object on another
-connection of the class manage_foreman.
-
-#### Examples
-
-##### Usage
-
-```puppet
-foremanapi_provisioning_template { 'Preseed custom finish':
-  kind             => 'finish',
-  template         => file('profile/foreman/preseed_finish.erb'),
-  operatingsystems => ['Debian 13'],
-  organizations    => ['Example Org'],
-}
-```
-
-#### Properties
-
-The following properties are available in the `foremanapi_provisioning_template` type.
-
-##### `audit_comment`
-
-Data type: `Optional[String]`
-
-Comment for the audit log of a change.
-
-##### `description`
-
-Data type: `Optional[String]`
-
-Description of the template.
-
-##### `ensure`
-
-Data type: `Enum[present, absent]`
-
-Whether the object should exist.
-
-Default value: `present`
-
-##### `kind`
-
-Data type: `Optional[Enum['Bootdisk', 'cloud-init', finish, host_init_config, 'iPXE', job_template, kexec, 'POAP', provision, 'PXEGrub', 'PXEGrub2', 'PXELinux', registration, script, user_data, 'ZTP', snippet]]`
-
-Template kind, `snippet` for snippets.
-
-##### `locations`
-
-Data type: `Optional[Array[String[1]]]`
-
-Locations the object belongs to (titles, e.g. `Europe/Berlin`).
-
-##### `locked`
-
-Data type: `Optional[Boolean]`
-
-Whether the template is locked against changes in the UI.
-
-##### `operatingsystems`
-
-Data type: `Optional[Array[String[1]]]`
-
-Operating systems (titles) the object is associated with. Foreman stores the association once, so declare it either here or on the operating system, or identically on both sides.
-
-##### `organizations`
-
-Data type: `Optional[Array[String[1]]]`
-
-Organizations the object belongs to.
-
-##### `template`
-
-Data type: `Optional[String]`
-
-The template. Required when creating.
-
-#### Parameters
-
-The following parameters are available in the `foremanapi_provisioning_template` type.
-
-* [`connection`](#-foremanapi_provisioning_template--connection)
-* [`name`](#-foremanapi_provisioning_template--name)
-
-##### <a name="-foremanapi_provisioning_template--connection"></a>`connection`
+##### <a name="-foremanapi_ptable--connection"></a>`connection`
 
 namevar
 
@@ -3023,76 +3193,7 @@ The connection of the class manage_foreman to use. Titles starting with `[name] 
 
 Default value: `default`
 
-##### <a name="-foremanapi_provisioning_template--name"></a>`name`
-
-namevar
-
-Data type: `String[1]`
-
-The name.
-
-### <a name="foremanapi_puppet_environment"></a>`foremanapi_puppet_environment`
-
-Prefix the title with `[connection] ` to manage the object on another
-connection of the class manage_foreman.
-
-Needs the API of the Foreman plugin `puppet`; Puppet reports an error on
-servers without it.
-
-#### Examples
-
-##### Usage
-
-```puppet
-foremanapi_puppet_environment { 'production':
-  organizations => ['Example Org'],
-  locations     => ['Europe/Berlin'],
-}
-```
-
-#### Properties
-
-The following properties are available in the `foremanapi_puppet_environment` type.
-
-##### `ensure`
-
-Data type: `Enum[present, absent]`
-
-Whether the object should exist.
-
-Default value: `present`
-
-##### `locations`
-
-Data type: `Optional[Array[String[1]]]`
-
-Locations the object belongs to (titles, e.g. `Europe/Berlin`).
-
-##### `organizations`
-
-Data type: `Optional[Array[String[1]]]`
-
-Organizations the object belongs to.
-
-#### Parameters
-
-The following parameters are available in the `foremanapi_puppet_environment` type.
-
-* [`connection`](#-foremanapi_puppet_environment--connection)
-* [`name`](#-foremanapi_puppet_environment--name)
-
-##### <a name="-foremanapi_puppet_environment--connection"></a>`connection`
-
-namevar
-
-Data type: `Pattern[/\A[a-z0-9_]+\z/]`
-_*this data type contains a regex that may not be accurately reflected in generated documentation_
-
-The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
-
-Default value: `default`
-
-##### <a name="-foremanapi_puppet_environment--name"></a>`name`
+##### <a name="-foremanapi_ptable--name"></a>`name`
 
 namevar
 
@@ -3631,9 +3732,10 @@ The name.
 
 ### <a name="foremanapi_setting"></a>`foremanapi_setting`
 
-Settings always exist, so the type has no `ensure`. Encrypted settings like
-`root_pass` cannot be read back; they are only changed when `value` differs
-from what Foreman reports.
+Settings always exist, so the type has no `ensure`. Foreman shows encrypted
+settings like `root_pass` as `*****`, so their value cannot be compared: it
+is set while the setting is empty and left alone afterwards. Change it in
+Foreman (or clear it there) to set a new value.
 
 Prefix the title with `[connection] ` to manage the object on another
 connection of the class manage_foreman.
@@ -3776,7 +3878,7 @@ Order of the matchers, e.g. `fqdn`, `hostgroup`, `os`, `domain`.
 
 Data type: `Optional[Array[Struct[{ match => String[1], Optional[value] => Data, Optional[omit] => Boolean }]]]`
 
-Override values. The list is complete: other override values are removed. Use foremanapi_smart_class_parameter_override_value to manage single values instead.
+Override values. The list is complete: other override values are removed. Use foremanapi_override_value to manage single values instead.
 
 ##### `parameter_type`
 
@@ -3830,95 +3932,6 @@ Data type: `String[1]`
 Name of the parameter.
 
 ##### <a name="-foremanapi_smart_class_parameter--puppetclass"></a>`puppetclass`
-
-namevar
-
-Data type: `String[1]`
-
-Name of the Puppet class.
-
-### <a name="foremanapi_smart_class_parameter_override_value"></a>`foremanapi_smart_class_parameter_override_value`
-
-The title is `class::parameter matcher`, e.g. `profile::ntp::servers
-fqdn=web01.example.com`.
-
-Prefix the title with `[connection] ` to manage the object on another
-connection of the class manage_foreman.
-
-Needs the API of the Foreman plugin `puppet`; Puppet reports an error on
-servers without it.
-
-#### Examples
-
-##### Usage
-
-```puppet
-foremanapi_smart_class_parameter_override_value { 'profile::ntp::servers hostgroup=Base/Debian 13':
-  value => ['ntp2.example.com'],
-}
-```
-
-#### Properties
-
-The following properties are available in the `foremanapi_smart_class_parameter_override_value` type.
-
-##### `ensure`
-
-Data type: `Enum[present, absent]`
-
-Whether the object should exist.
-
-Default value: `present`
-
-##### `omit`
-
-Data type: `Optional[Boolean]`
-
-Whether Foreman leaves the value to Puppet.
-
-##### `value`
-
-Data type: `Optional[Data]`
-
-The value.
-
-#### Parameters
-
-The following parameters are available in the `foremanapi_smart_class_parameter_override_value` type.
-
-* [`connection`](#-foremanapi_smart_class_parameter_override_value--connection)
-* [`match`](#-foremanapi_smart_class_parameter_override_value--match)
-* [`parameter`](#-foremanapi_smart_class_parameter_override_value--parameter)
-* [`puppetclass`](#-foremanapi_smart_class_parameter_override_value--puppetclass)
-
-##### <a name="-foremanapi_smart_class_parameter_override_value--connection"></a>`connection`
-
-namevar
-
-Data type: `Pattern[/\A[a-z0-9_]+\z/]`
-_*this data type contains a regex that may not be accurately reflected in generated documentation_
-
-The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
-
-Default value: `default`
-
-##### <a name="-foremanapi_smart_class_parameter_override_value--match"></a>`match`
-
-namevar
-
-Data type: `String[1]`
-
-Matcher, e.g. `fqdn=web01.example.com` or `hostgroup=Base`.
-
-##### <a name="-foremanapi_smart_class_parameter_override_value--parameter"></a>`parameter`
-
-namevar
-
-Data type: `String[1]`
-
-Name of the parameter.
-
-##### <a name="-foremanapi_smart_class_parameter_override_value--puppetclass"></a>`puppetclass`
 
 namevar
 
@@ -4154,11 +4167,11 @@ foremanapi_subnet { 'servers':
   gateway                  => '192.0.2.1',
   dns_primary              => '192.0.2.53',
   ipam                     => 'Internal DB',
-  from_ip                  => '192.0.2.100',
-  to_ip                    => '192.0.2.199',
+  from                     => '192.0.2.100',
+  to                       => '192.0.2.199',
   boot_mode                => 'Static',
   domains                  => ['example.com'],
-  tftp_proxy               => 'foreman.example.com',
+  tftp                     => 'foreman.example.com',
   remote_execution_proxies => ['foreman.example.com'],
   organizations            => ['Example Org'],
   locations                => ['Europe/Berlin'],
@@ -4169,7 +4182,7 @@ foremanapi_subnet { 'servers':
 
 The following properties are available in the `foremanapi_subnet` type.
 
-##### `bmc_proxy`
+##### `bmc`
 
 Data type: `Optional[String[1]]`
 
@@ -4193,29 +4206,29 @@ Data type: `Optional[String]`
 
 Description of the subnet.
 
-##### `dhcp_proxy`
+##### `dhcp`
 
 Data type: `Optional[String[1]]`
 
 Smart proxy for DHCP.
 
-##### `discovery_proxy`
+##### `discovery`
 
 Data type: `Optional[String[1]]`
 
 Smart proxy for discovery (plugin foreman_discovery).
+
+##### `dns`
+
+Data type: `Optional[String[1]]`
+
+Smart proxy for reverse DNS.
 
 ##### `dns_primary`
 
 Data type: `Optional[String]`
 
 Primary DNS server.
-
-##### `dns_proxy`
-
-Data type: `Optional[String[1]]`
-
-Smart proxy for reverse DNS.
 
 ##### `dns_secondary`
 
@@ -4237,19 +4250,19 @@ Whether the object should exist.
 
 Default value: `present`
 
+##### `externalipam`
+
+Data type: `Optional[String[1]]`
+
+Smart proxy for external IPAM.
+
 ##### `externalipam_group`
 
 Data type: `Optional[String]`
 
 Group of the external IPAM.
 
-##### `externalipam_proxy`
-
-Data type: `Optional[String[1]]`
-
-Smart proxy for external IPAM.
-
-##### `from_ip`
+##### `from`
 
 Data type: `Optional[String]`
 
@@ -4261,7 +4274,7 @@ Data type: `Optional[String]`
 
 Gateway address.
 
-##### `httpboot_proxy`
+##### `httpboot`
 
 Data type: `Optional[String[1]]`
 
@@ -4326,19 +4339,19 @@ Data type: `Optional[Array[String[1]]]`
 
 Smart proxies for remote execution (plugin foreman_remote_execution).
 
-##### `template_proxy`
+##### `template`
 
 Data type: `Optional[String[1]]`
 
 Smart proxy for templates.
 
-##### `tftp_proxy`
+##### `tftp`
 
 Data type: `Optional[String[1]]`
 
 Smart proxy for TFTP.
 
-##### `to_ip`
+##### `to`
 
 Data type: `Optional[String]`
 
@@ -4658,6 +4671,12 @@ Data type: `Optional[String]`
 
 Time zone, e.g. `Europe/Berlin`.
 
+##### `ui_compact_mode`
+
+Data type: `Optional[Boolean]`
+
+Whether the user sees the compact UI.
+
 #### Parameters
 
 The following parameters are available in the `foremanapi_user` type.
@@ -4829,6 +4848,12 @@ Data type: `Optional[Enum['POST', 'GET', 'PUT', 'DELETE', 'PATCH']]`
 
 HTTP method.
 
+##### `password`
+
+Data type: `Optional[Sensitive[String[1]]]`
+
+Password for basic authentication.
+
 ##### `proxy_authorization`
 
 Data type: `Optional[Boolean]`
@@ -4847,29 +4872,23 @@ Data type: `Optional[String]`
 
 URL to call. Required when creating.
 
+##### `user`
+
+Data type: `Optional[String]`
+
+User for basic authentication.
+
 ##### `verify_ssl`
 
 Data type: `Optional[Boolean]`
 
 Whether to verify the TLS certificate of the target.
 
-##### `webhook_password`
-
-Data type: `Optional[Sensitive[String[1]]]`
-
-Password for basic authentication.
-
 ##### `webhook_template`
 
 Data type: `Optional[String[1]]`
 
 Template of the payload.
-
-##### `webhook_username`
-
-Data type: `Optional[String]`
-
-User for basic authentication.
 
 #### Parameters
 

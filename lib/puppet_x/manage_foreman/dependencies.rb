@@ -29,7 +29,7 @@ module PuppetX
       SETTING_REFS = {
         'default_location' => :foremanapi_location,
         'default_organization' => :foremanapi_organization,
-        'default_puppet_environment' => :foremanapi_puppet_environment,
+        'default_puppet_environment' => :foremanapi_environment,
         'authorize_login_delegation_auth_source_user_autocreate' => :foremanapi_auth_source_ldap,
       }.freeze
 

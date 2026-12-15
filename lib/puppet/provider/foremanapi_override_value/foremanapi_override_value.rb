@@ -5,5 +5,5 @@
 require_relative '../../../puppet_x/manage_foreman/providers'
 
 # Manages one override value of a smart class parameter (plugin foreman_puppet).
-class Puppet::Provider::ForemanapiSmartClassParameterOverrideValue::ForemanapiSmartClassParameterOverrideValue < PuppetX::ManageForeman::Providers::SmartClassParameterOverrideValue
+class Puppet::Provider::ForemanapiOverrideValue::ForemanapiOverrideValue < PuppetX::ManageForeman::Providers::OverrideValue
 end

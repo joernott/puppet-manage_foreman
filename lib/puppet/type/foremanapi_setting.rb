@@ -10,9 +10,10 @@ Puppet::ResourceApi.register_type(
   docs: <<~DOC,
     @summary Manages a Foreman setting.
 
-    Settings always exist, so the type has no `ensure`. Encrypted settings like
-    `root_pass` cannot be read back; they are only changed when `value` differs
-    from what Foreman reports.
+    Settings always exist, so the type has no `ensure`. Foreman shows encrypted
+    settings like `root_pass` as `*****`, so their value cannot be compared: it
+    is set while the setting is empty and left alone afterwards. Change it in
+    Foreman (or clear it there) to set a new value.
 
     Prefix the title with `[connection] ` to manage the object on another
     connection of the class manage_foreman.

@@ -23,14 +23,14 @@ foremanapi_os_default_template { 'Debian 13/provision':
 
 foremanapi_architecture { 'aarch64': }
 
-foremanapi_installation_medium { 'Debian mirror':
+foremanapi_medium { 'Debian mirror':
   path          => 'http://deb.debian.org/debian',
   os_family     => 'Debian',
   organizations => $orgs,
   locations     => $locs,
 }
 
-foremanapi_partition_table { 'Example LVM':
+foremanapi_ptable { 'Example LVM':
   layout        => "<%#\nkind: ptable\nname: Example LVM\nmodel: Ptable\noses:\n- Debian\n%>\nd-i partman-auto/method string lvm\n",
   os_family     => 'Debian',
   locked        => true,
@@ -39,7 +39,7 @@ foremanapi_partition_table { 'Example LVM':
 }
 
 foremanapi_provisioning_template { 'Example finish':
-  kind          => 'finish',
+  template_kind => 'finish',
   template      => "#!/bin/sh\necho finished <%= @host.name %>\n",
   organizations => $orgs,
   locations     => $locs,
@@ -53,7 +53,7 @@ foremanapi_provisioning_template { 'Example provision':
 }
 
 foremanapi_provisioning_template { 'Example snippet':
-  kind          => 'snippet',
+  snippet       => true,
   template      => "echo snippet\n",
   organizations => $orgs,
   locations     => $locs,
@@ -66,8 +66,8 @@ foremanapi_smart_proxy { 'proxy.example.com':
 }
 
 foremanapi_domain { 'example.com':
-  description   => 'Example domain',
-  dns_proxy     => 'proxy.example.com',
+  fullname      => 'Example domain',
+  dns           => 'proxy.example.com',
   parameters    => [{ name => 'domain_param', value => 'd' }],
   organizations => $orgs,
   locations     => $locs,
@@ -80,13 +80,13 @@ foremanapi_subnet { 'servers':
   gateway       => '192.0.2.1',
   dns_primary   => '192.0.2.53',
   ipam          => 'Internal DB',
-  from_ip       => '192.0.2.100',
-  to_ip         => '192.0.2.199',
+  from          => '192.0.2.100',
+  to            => '192.0.2.199',
   boot_mode     => 'Static',
   vlanid        => 42,
   mtu           => 1500,
   domains       => ['example.com'],
-  tftp_proxy    => 'proxy.example.com',
+  tftp          => 'proxy.example.com',
   parameters    => [{ name => 'subnet_param', value => 's' }],
   organizations => $orgs,
   locations     => $locs,

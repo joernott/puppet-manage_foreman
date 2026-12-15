@@ -81,7 +81,7 @@ module PuppetX
       end
 
       # Global parameters: values compared and sent as text of their type.
-      class GlobalParameter < EntityProvider
+      class CommonParameter < EntityProvider
         include TypedValue
 
         def insync?(context, name, property, is_hash, should_hash)
@@ -117,16 +117,27 @@ module PuppetX
       class Setting < SingletonProvider
         include TypedValue
 
+        # Foreman shows the value of an encrypted setting (root_pass) as this.
+        MASKED = '*****'
+
         def insync?(context, name, property, is_hash, should_hash)
           return super unless property == :value
+          return true if masked?(is_hash[:value])
 
           typed_insync?(should_hash[:value], is_hash[:value], setting_type(is_hash[:settings_type]))
         end
 
         def in_sync?(key, attribute, should, is)
           return super unless key == :value
+          return true if masked?(is)
 
           typed_insync?(should, is, setting_type(@settings_type))
+        end
+
+        # An encrypted setting that has a value can't be compared: it is set
+        # while Foreman reports it empty, and then left alone.
+        def masked?(value)
+          value.to_s == MASKED
         end
 
         def build_payload(ctx, should, current)

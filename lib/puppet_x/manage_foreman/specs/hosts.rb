@@ -87,6 +87,7 @@ module PuppetX
                ip: { desc: 'IPv4 address of the primary interface.' },
                mac: { desc: 'MAC address of the primary interface.' },
                comment: { desc: 'Comment.' },
+               model: { type: :entity, resource: 'models', desc: 'Hardware model.' },
                owner: { type: :entity, resource: 'users', field: 'owner_id', custom: true, desc: 'Owner (login), excludes `owner_group`.' },
                owner_group: { type: :entity, resource: 'usergroups', field: 'owner_id', custom: true, desc: 'Owning user group, excludes `owner`.' },
                provision_method: { puppet: 'Optional[Enum[build, image, bootdisk]]', desc: 'Provisioning method.' },
@@ -101,12 +102,12 @@ module PuppetX
                parameters: parameters('host_parameters_attributes'),
              })
 
-      define(:foremanapi_puppet_environment,
+      define(:foremanapi_environment,
              resource: 'environments',
              plugin: 'puppet',
              summary: 'Manages a Puppet environment (plugin foreman_puppet).',
              example: <<~EX,
-               foremanapi_puppet_environment { 'production':
+               foremanapi_environment { 'production':
                  organizations => ['Example Org'],
                  locations     => ['Europe/Berlin'],
                }
@@ -172,11 +173,11 @@ module PuppetX
                  type: :data, custom: true,
                  puppet: 'Optional[Array[Struct[{ match => String[1], Optional[value] => Data, Optional[omit] => Boolean }]]]',
                  desc: 'Override values. The list is complete: other override values are removed. ' \
-                       'Use foremanapi_smart_class_parameter_override_value to manage single values instead.',
+                       'Use foremanapi_override_value to manage single values instead.',
                },
              })
 
-      define(:foremanapi_smart_class_parameter_override_value,
+      define(:foremanapi_override_value,
              resource: 'override_values',
              plugin: 'puppet',
              identity: %i[puppetclass parameter match],
@@ -184,7 +185,7 @@ module PuppetX
              summary: 'Manages one override value of a smart class parameter (plugin foreman_puppet).',
              desc: 'The title is `class::parameter matcher`, e.g. `profile::ntp::servers fqdn=web01.example.com`.',
              example: <<~EX,
-               foremanapi_smart_class_parameter_override_value { 'profile::ntp::servers hostgroup=Base/Debian 13':
+               foremanapi_override_value { 'profile::ntp::servers hostgroup=Base/Debian 13':
                  value => ['ntp2.example.com'],
                }
              EX

@@ -95,8 +95,8 @@ describe PuppetX::ManageForeman::Dependencies do
 
   it 'orders override values after their smart class parameter' do
     add(:foremanapi_smart_class_parameter, 'ntp::servers', override: true)
-    value = add(:foremanapi_smart_class_parameter_override_value, 'ntp::servers fqdn=a.example.com', value: ['x'])
-    expect(edges(value)).to eq([['Foremanapi_smart_class_parameter[ntp::servers]', 'Foremanapi_smart_class_parameter_override_value[ntp::servers fqdn=a.example.com]']])
+    value = add(:foremanapi_override_value, 'ntp::servers fqdn=a.example.com', value: ['x'])
+    expect(edges(value)).to eq([['Foremanapi_smart_class_parameter[ntp::servers]', 'Foremanapi_override_value[ntp::servers fqdn=a.example.com]']])
   end
 
   it 'requires the connection file' do

@@ -70,6 +70,10 @@ Puppet::ResourceApi.register_type(
       type: 'Optional[Boolean]',
       desc: 'Whether to use LDAPS.',
     },
+    cacert: {
+      type: 'Optional[String]',
+      desc: 'PEM encoded CA certificates that verify the LDAPS server instead of the system trust store. Foreman 5.0 and later; older versions ignore it.',
+    },
     account: {
       type: 'Optional[String]',
       desc: 'Bind account.',
@@ -119,7 +123,7 @@ Puppet::ResourceApi.register_type(
       desc: 'Whether external user groups are synchronized on login.',
     },
     server_type: {
-      type: 'Optional[Enum[free_ipa, active_directory, posix]]',
+      type: 'Optional[Enum[free_ipa, active_directory, posix, netiq]]',
       desc: 'Type of the LDAP server.',
     },
     ldap_group_membership: {

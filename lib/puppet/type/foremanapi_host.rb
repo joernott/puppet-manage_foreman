@@ -90,6 +90,10 @@ Puppet::ResourceApi.register_type(
       type: 'Optional[String]',
       desc: 'Comment.',
     },
+    model: {
+      type: 'Optional[String[1]]',
+      desc: 'Hardware model.',
+    },
     owner: {
       type: 'Optional[String[1]]',
       desc: 'Owner (login), excludes `owner_group`.',
@@ -141,7 +145,7 @@ Puppet::ResourceApi.register_type(
       desc: 'Partition table.',
     },
     pxe_loader: {
-      type: "Optional[Enum['PXELinux BIOS', 'PXELinux UEFI', 'Grub UEFI', 'Grub2 BIOS', 'Grub2 ELF', 'Grub2 UEFI', 'Grub2 UEFI SecureBoot', 'Grub2 UEFI HTTP', 'Grub2 UEFI HTTPS', 'Grub2 UEFI HTTPS SecureBoot', 'iPXE Embedded', 'iPXE UEFI HTTP', 'iPXE Chain BIOS', 'iPXE Chain UEFI', 'None']]",
+      type: "Optional[Enum['PXELinux BIOS', 'PXELinux UEFI', 'Grub2 BIOS', 'Grub2 ELF', 'Grub2 UEFI', 'Grub2 UEFI SecureBoot', 'Grub2 UEFI HTTP', 'Grub2 UEFI HTTPS', 'Grub2 UEFI HTTPS SecureBoot', 'iPXE Embedded', 'iPXE UEFI HTTP', 'iPXE Chain BIOS', 'iPXE Chain UEFI', 'None']]",
       desc: 'PXE loader.',
     },
     domain: {

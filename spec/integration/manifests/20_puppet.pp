@@ -44,7 +44,7 @@ foremanapi_smart_class_parameter { 'profile::base::motd':
   override => true,
 }
 
-foremanapi_smart_class_parameter_override_value { 'profile::base::motd hostgroup=Base/Web':
+foremanapi_override_value { 'profile::base::motd hostgroup=Base/Web':
   value => 'Welcome to a web server',
 }
 
@@ -52,7 +52,7 @@ foremanapi_puppetclasses_import { 'proxy.example.com':
   environment => 'production',
 }
 
-foremanapi_puppet_environment { 'production':
+foremanapi_environment { 'production':
   organizations => $orgs,
   locations     => $locs,
 }

@@ -96,11 +96,11 @@ Puppet::ResourceApi.register_type(
       type: 'Optional[Boolean]',
       desc: 'Whether to authenticate with the client certificate of the smart proxy.',
     },
-    webhook_username: {
+    user: {
       type: 'Optional[String]',
       desc: 'User for basic authentication.',
     },
-    webhook_password: {
+    password: {
       type: 'Optional[Sensitive[String[1]]]',
       desc: 'Password for basic authentication.',
     },

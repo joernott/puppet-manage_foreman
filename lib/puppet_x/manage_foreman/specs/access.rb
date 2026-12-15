@@ -15,7 +15,6 @@ module PuppetX
              EX
              attributes: {
                description: { desc: 'Description of the organization.' },
-               label: { desc: 'Unique label, defaults to the name. Cannot be changed later.', create_only: true },
                ignore_types: {
                  type: :list, read: 'select_all_types',
                  desc: 'Resource types that are associated automatically with all objects of the type, e.g. `ProvisioningTemplate`.',
@@ -78,6 +77,7 @@ module PuppetX
                timezone: { desc: 'Time zone, e.g. `Europe/Berlin`.' },
                locale: { desc: 'Language, e.g. `en` or `de`.' },
                mail_enabled: { type: :boolean, desc: 'Whether the user receives mail notifications.' },
+               ui_compact_mode: { type: :boolean, desc: 'Whether the user sees the compact UI.' },
                roles: { type: :entity_list, resource: 'roles', desc: 'Roles of the user.' },
                **TAXONOMIES,
              })
@@ -144,6 +144,11 @@ module PuppetX
                host: { desc: 'LDAP server name.' },
                port: { type: :integer, desc: 'LDAP port.' },
                tls: { type: :boolean, desc: 'Whether to use LDAPS.' },
+               cacert: {
+                 type: :text,
+                 desc: 'PEM encoded CA certificates that verify the LDAPS server instead of the system trust store. ' \
+                       'Foreman 5.0 and later; older versions ignore it.',
+               },
                account: { desc: 'Bind account.' },
                account_password: { secret: true, puppet: 'Optional[Sensitive[String[1]]]', desc: 'Password of the bind account.' },
                base_dn: { desc: 'Base DN of user searches.' },
@@ -156,7 +161,7 @@ module PuppetX
                attr_photo: { desc: 'Attribute of the photo.' },
                onthefly_register: { type: :boolean, desc: 'Whether users are created on their first login.' },
                usergroup_sync: { type: :boolean, desc: 'Whether external user groups are synchronized on login.' },
-               server_type: { puppet: 'Optional[Enum[free_ipa, active_directory, posix]]', desc: 'Type of the LDAP server.' },
+               server_type: { puppet: 'Optional[Enum[free_ipa, active_directory, posix, netiq]]', desc: 'Type of the LDAP server.' },
                ldap_group_membership: {
                  puppet: 'Optional[Enum[posix, nis_netgroups, rfc4519]]',
                  desc: 'How group membership is stored (POSIX servers only). Older Foreman versions only know ' \
@@ -185,11 +190,11 @@ module PuppetX
                **TAXONOMIES,
              })
 
-      define(:foremanapi_global_parameter,
+      define(:foremanapi_common_parameter,
              resource: 'common_parameters',
              summary: 'Manages a global parameter.',
              example: <<~EX,
-               foremanapi_global_parameter { 'ntp_servers':
+               foremanapi_common_parameter { 'ntp_servers':
                  value          => ['ntp1.example.com', 'ntp2.example.com'],
                  parameter_type => 'array',
                }
@@ -205,8 +210,9 @@ module PuppetX
              resource: 'settings',
              kind: :singleton,
              summary: 'Manages a Foreman setting.',
-             desc: 'Settings always exist, so the type has no `ensure`. Encrypted settings like `root_pass` ' \
-                   'cannot be read back; they are only changed when `value` differs from what Foreman reports.',
+             desc: 'Settings always exist, so the type has no `ensure`. Foreman shows encrypted settings like ' \
+                   '`root_pass` as `*****`, so their value cannot be compared: it is set while the setting is ' \
+                   'empty and left alone afterwards. Change it in Foreman (or clear it there) to set a new value.',
              example: <<~EX,
                foremanapi_setting { 'entries_per_page':
                  value => 50,

@@ -6,7 +6,7 @@ require 'puppet/resource_api'
 require_relative '../../puppet_x/manage_foreman/dependencies'
 
 Puppet::ResourceApi.register_type(
-  name: 'foremanapi_smart_class_parameter_override_value',
+  name: 'foremanapi_override_value',
   docs: <<~DOC,
     @summary Manages one override value of a smart class parameter (plugin foreman_puppet).
 
@@ -20,7 +20,7 @@ Puppet::ResourceApi.register_type(
     servers without it.
 
     @example Usage
-      foremanapi_smart_class_parameter_override_value { 'profile::ntp::servers hostgroup=Base/Debian 13':
+      foremanapi_override_value { 'profile::ntp::servers hostgroup=Base/Debian 13':
         value => ['ntp2.example.com'],
       }
   DOC
@@ -73,4 +73,4 @@ Puppet::ResourceApi.register_type(
   },
 )
 
-PuppetX::ManageForeman::Dependencies.install(Puppet::Type.type(:foremanapi_smart_class_parameter_override_value), :foremanapi_smart_class_parameter_override_value)
+PuppetX::ManageForeman::Dependencies.install(Puppet::Type.type(:foremanapi_override_value), :foremanapi_override_value)

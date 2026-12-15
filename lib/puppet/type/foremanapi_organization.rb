@@ -51,11 +51,6 @@ Puppet::ResourceApi.register_type(
       type: 'Optional[String]',
       desc: 'Description of the organization.',
     },
-    label: {
-      type: 'Optional[String]',
-      desc: 'Unique label, defaults to the name. Cannot be changed later.',
-      behaviour: :parameter,
-    },
     ignore_types: {
       type: 'Optional[Array[String]]',
       desc: 'Resource types that are associated automatically with all objects of the type, e.g. `ProvisioningTemplate`.',

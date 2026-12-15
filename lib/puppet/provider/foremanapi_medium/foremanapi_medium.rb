@@ -5,5 +5,5 @@
 require_relative '../../../puppet_x/manage_foreman/providers'
 
 # Manages an installation medium.
-class Puppet::Provider::ForemanapiInstallationMedium::ForemanapiInstallationMedium < PuppetX::ManageForeman::EntityProvider
+class Puppet::Provider::ForemanapiMedium::ForemanapiMedium < PuppetX::ManageForeman::EntityProvider
 end

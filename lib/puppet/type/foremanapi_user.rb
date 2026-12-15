@@ -108,6 +108,10 @@ Puppet::ResourceApi.register_type(
       type: 'Optional[Boolean]',
       desc: 'Whether the user receives mail notifications.',
     },
+    ui_compact_mode: {
+      type: 'Optional[Boolean]',
+      desc: 'Whether the user sees the compact UI.',
+    },
     roles: {
       type: 'Optional[Array[String[1]]]',
       desc: 'Roles of the user.',

@@ -5,5 +5,5 @@
 require_relative '../../../puppet_x/manage_foreman/providers'
 
 # Manages a partition table template.
-class Puppet::Provider::ForemanapiPartitionTable::ForemanapiPartitionTable < PuppetX::ManageForeman::Providers::PartitionTable
+class Puppet::Provider::ForemanapiPtable::ForemanapiPtable < PuppetX::ManageForeman::Providers::Ptable
 end

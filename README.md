@@ -15,7 +15,7 @@ Supported: Foreman 3.19 and 5.0 (tested with 3.19.1 and 5.0.1), OpenVox/Puppet
 | `foremanapi_setting` | a setting (no `ensure`) |
 | `foremanapi_organization` | an organization and its parameters |
 | `foremanapi_location` | a location (nested: `Parent/Child`) and its parameters |
-| `foremanapi_global_parameter` | a global parameter |
+| `foremanapi_common_parameter` | a global parameter |
 | `foremanapi_auth_source_ldap` | an LDAP authentication source |
 | `foremanapi_user` | a user |
 | `foremanapi_usergroup` | a user group |
@@ -25,8 +25,8 @@ Supported: Foreman 3.19 and 5.0 (tested with 3.19.1 and 5.0.1), OpenVox/Puppet
 | `foremanapi_architecture` | an architecture |
 | `foremanapi_operatingsystem` | an operating system |
 | `foremanapi_os_default_template` | the default template of a kind for an operating system |
-| `foremanapi_installation_medium` | an installation medium |
-| `foremanapi_partition_table` | a partition table template |
+| `foremanapi_medium` | an installation medium |
+| `foremanapi_ptable` | a partition table template |
 | `foremanapi_provisioning_template` | a provisioning template or snippet |
 | `foremanapi_domain` | a domain |
 | `foremanapi_subnet` | a subnet |
@@ -36,16 +36,16 @@ Supported: Foreman 3.19 and 5.0 (tested with 3.19.1 and 5.0.1), OpenVox/Puppet
 | `foremanapi_host` | a host |
 | `foremanapi_host_power` | the power state of a host (no `ensure`) |
 | `foremanapi_bookmark` | a bookmark |
-| `foremanapi_hardware_model` | a hardware model |
+| `foremanapi_model` | a hardware model |
 | `foremanapi_compute_resource` | a compute resource |
 | `foremanapi_compute_profile` | a compute profile |
 | `foremanapi_compute_attribute` | the VM attributes of a compute profile on a compute resource |
 | `foremanapi_image` | an image of a compute resource |
-| `foremanapi_puppet_environment` | a Puppet environment (foreman_puppet) |
+| `foremanapi_environment` | a Puppet environment (foreman_puppet) |
 | `foremanapi_puppetclasses_import` | the import of Puppet classes (foreman_puppet) |
 | `foremanapi_config_group` | a config group (foreman_puppet) |
 | `foremanapi_smart_class_parameter` | a smart class parameter (foreman_puppet, no `ensure`) |
-| `foremanapi_smart_class_parameter_override_value` | one override value of a smart class parameter (foreman_puppet) |
+| `foremanapi_override_value` | one override value of a smart class parameter (foreman_puppet) |
 | `foremanapi_discovery_rule` | a discovery rule (foreman_discovery) |
 | `foremanapi_job_template` | a job template and its inputs (foreman_remote_execution) |
 | `foremanapi_webhook` | a webhook (foreman_webhooks) |
@@ -143,7 +143,12 @@ or `hidden_value` is fine.
 Passwords (`password`, `root_pass`, `account_password`, ...) cannot be read
 from Foreman: they are set when an object is created, and sent again whenever
 another attribute of the object changes. To change only a password, change it
-together with another attribute or recreate the object.
+together with another attribute or recreate the object. Encrypted settings
+(`foremanapi_setting { 'root_pass': }`) read as `*****`: they are set while
+Foreman reports them empty and are not compared afterwards.
+
+Attributes the Foreman version doesn't know (e.g. `cacert` of LDAP sources
+before Foreman 5.0) are left out with a warning and are not compared.
 
 ## Order of the resources
 
@@ -189,14 +194,39 @@ foremanapi_templates_import { 'company templates':
 `foremanapi_puppetclasses_import` checks with a dry run whether there is
 something to import and only imports then.
 
+## Names
+
+The types and their attributes follow the Foreman API (apidoc v2), not the
+Ansible collection: a type is named after the API resource
+(`common_parameters` is `foremanapi_common_parameter`, `ptables` is
+`foremanapi_ptable`), an attribute after the API field (a domain's `fullname`,
+a subnet's `from`, `to`, `dhcp`, `tftp`, ...). References to other objects
+drop the `_id`/`_ids` suffix and take names instead of ids
+(`operatingsystem`, `organizations`), and parameters are a list
+(`parameters`) instead of `*_parameters_attributes`.
+
+| Ansible module | Type |
+|---|---|
+| `global_parameter` | `foremanapi_common_parameter` |
+| `hardware_model` | `foremanapi_model` |
+| `installation_medium` | `foremanapi_medium` |
+| `partition_table` | `foremanapi_ptable` |
+| `puppet_environment` | `foremanapi_environment` |
+| `smart_class_parameter_override_value` | `foremanapi_override_value` |
+
+Exceptions: an operating system's `name` field is `os_name` (the namevar is
+its title), a compute resource's `provider` is `compute_provider` (`provider`
+is a Puppet metaparameter), and the OpenSCAP types keep the `scap_` prefix.
+
 ## Differences to the Ansible collection
 
 * Host groups and locations are named by their full title; the parent comes
   from the title (no `parent` attribute).
 * An operating system is named by its title, which the module stores as its
   description; Foreman's own name field is `os_name`.
-* The kind of a provisioning template is taken from its metadata header if
-  `kind` is not set; `snippet => true` makes a snippet.
+* The kind of a new provisioning template is taken from its metadata header
+  if neither `template_kind` nor `snippet` is set; `snippet => true` makes a
+  snippet.
 * Locked templates are unlocked for changes and locked again.
 * `state: present_with_defaults` and `updated_name` are not supported.
 

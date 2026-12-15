@@ -35,7 +35,7 @@ describe 'foremanapi providers' do
       expect(provider.get(context, [name])).to eq(
         [{
           ensure: 'present', connection: 'default', name: 'example.com', title: '[default] example.com',
-          description: 'Example', dns_proxy: 'proxy.example.com',
+          fullname: 'Example', dns: 'proxy.example.com',
           parameters: [{ 'name' => 'a', 'value' => '1', 'parameter_type' => 'string' }],
           organizations: ['Org'], locations: ['Europe/Berlin'],
         }],
@@ -46,7 +46,7 @@ describe 'foremanapi providers' do
       stub_index('organizations', [{ 'id' => 1, 'name' => 'Org' }], search: 'name = "Org"')
       create = stub_request(:post, "#{ManageForemanSpecHelpers::URL}/api/domains").to_return(json('id' => 6))
       stub_request(:get, "#{ManageForemanSpecHelpers::URL}/api/domains/6").to_return(json('id' => 6, 'organizations' => [{ 'id' => 1, 'name' => 'Org' }]))
-      provider.create(context, name, name.merge(ensure: 'present', description: 'Example', organizations: ['Org'],
+      provider.create(context, name, name.merge(ensure: 'present', fullname: 'Example', organizations: ['Org'],
                                                 parameters: [{ 'name' => 'p', 'value' => [1, 2], 'parameter_type' => 'array' }]))
       expect(create.with do |req|
         body_of(req) == { 'domain' => {
@@ -69,7 +69,7 @@ describe 'foremanapi providers' do
       update = stub_request(:put, "#{ManageForemanSpecHelpers::URL}/api/domains/5")
                .with(body: { 'domain' => { 'fullname' => 'New' } }).to_return(json('id' => 5))
       provider.get(context, [name])
-      provider.update(context, name, name.merge(ensure: 'present', description: 'New', organizations: ['Org']))
+      provider.update(context, name, name.merge(ensure: 'present', fullname: 'New', organizations: ['Org']))
       expect(update).to have_been_requested
     end
 
@@ -152,6 +152,51 @@ describe 'foremanapi providers' do
     end
   end
 
+  describe 'foremanapi_auth_source_ldap' do
+    let(:provider) { load_provider('foremanapi_auth_source_ldap').new }
+    let(:name) { { name: 'ldap.example.com', connection: 'default' } }
+
+    it 'does not compare attributes the Foreman version does not know' do
+      # The apidoc of the tests is that of Foreman 3.19, which has no cacert (new in 5.0).
+      expect(provider.insync?(context, name, :cacert, {}, name.merge(cacert: "-----BEGIN CERTIFICATE-----\n"))).to be(true)
+      expect(provider.insync?(context, name, :host, { host: 'a' }, name.merge(host: 'b'))).to be_nil
+    end
+  end
+
+  describe 'foremanapi_provisioning_template' do
+    let(:provider) { load_provider('foremanapi_provisioning_template').new }
+    let(:name) { { name: 'Example', connection: 'default' } }
+    let(:url) { "#{ManageForemanSpecHelpers::URL}/api/provisioning_templates" }
+
+    before do
+      stub_request(:get, "#{url}/9").to_return(json('id' => 9, 'name' => 'Example'))
+    end
+
+    it 'creates snippets without a template kind' do
+      create = stub_request(:post, url).with(body: { 'provisioning_template' => { 'name' => 'Example', 'template' => 'x', 'snippet' => true } })
+                                       .to_return(json('id' => 9))
+      provider.create(context, name, name.merge(ensure: 'present', template: 'x', snippet: true))
+      expect(create).to have_been_requested
+    end
+
+    it 'takes the kind of a new template from its metadata header' do
+      stub_index('template_kinds', [{ 'id' => 4, 'name' => 'provision' }], search: 'name = "provision"')
+      template = "<%#\nkind: provision\n%>\nx"
+      create = stub_request(:post, url).with(body: { 'provisioning_template' => { 'name' => 'Example', 'template' => template, 'template_kind_id' => 4 } })
+                                       .to_return(json('id' => 9))
+      provider.create(context, name, name.merge(ensure: 'present', template: template))
+      expect(create).to have_been_requested
+    end
+
+    it 'creates a snippet from a metadata header' do
+      template = "<%#\nkind: snippet\n%>\nx"
+      create = stub_request(:post, url).with(body: { 'provisioning_template' => { 'name' => 'Example', 'template' => template, 'snippet' => true } })
+                                       .to_return(json('id' => 9))
+      provider.create(context, name, name.merge(ensure: 'present', template: template))
+      expect(create).to have_been_requested
+    end
+  end
+
   describe 'foremanapi_setting' do
     let(:provider) { load_provider('foremanapi_setting').new }
     let(:name) { { name: 'entries_per_page', connection: 'default' } }
@@ -169,6 +214,12 @@ describe 'foremanapi providers' do
 
     it 'compares values as text of the setting type' do
       expect(provider.insync?(context, name, :value, { value: 20, settings_type: 'integer' }, { value: '20' })).to be(true)
+    end
+
+    it 'sets an encrypted setting while it is empty and leaves it alone afterwards' do
+      # Foreman shows encrypted settings like root_pass as *****.
+      expect(provider.insync?(context, name, :value, { value: '*****', settings_type: 'string' }, { value: '$5$salt$hash' })).to be(true)
+      expect(provider.insync?(context, name, :value, { value: '', settings_type: 'string' }, { value: '$5$salt$hash' })).to be(false)
     end
 
     it 'updates the value' do

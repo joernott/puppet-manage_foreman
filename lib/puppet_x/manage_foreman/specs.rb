@@ -77,7 +77,7 @@ module PuppetX
       OS_FAMILIES = %w[AIX Altlinux Archlinux Coreos Debian Fcos Freebsd Gentoo Junos NXOS Rancheros Redhat Rhcos Solaris Suse VRP Windows Xenserver].freeze
       TEMPLATE_KINDS = %w[Bootdisk cloud-init finish host_init_config iPXE job_template kexec POAP provision PXEGrub PXEGrub2 PXELinux registration script user_data ZTP].freeze
       PXE_LOADERS = [
-        'PXELinux BIOS', 'PXELinux UEFI', 'Grub UEFI', 'Grub2 BIOS', 'Grub2 ELF', 'Grub2 UEFI', 'Grub2 UEFI SecureBoot',
+        'PXELinux BIOS', 'PXELinux UEFI', 'Grub2 BIOS', 'Grub2 ELF', 'Grub2 UEFI', 'Grub2 UEFI SecureBoot',
         'Grub2 UEFI HTTP', 'Grub2 UEFI HTTPS', 'Grub2 UEFI HTTPS SecureBoot', 'iPXE Embedded', 'iPXE UEFI HTTP',
         'iPXE Chain BIOS', 'iPXE Chain UEFI', 'None',
       ].freeze

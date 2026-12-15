@@ -80,12 +80,12 @@ module PuppetX
              EX
              attributes: { operatingsystems: OPERATINGSYSTEMS })
 
-      define(:foremanapi_installation_medium,
+      define(:foremanapi_medium,
              resource: 'media',
              precedence: 1,
              summary: 'Manages an installation medium.',
              example: <<~EX,
-               foremanapi_installation_medium { 'Debian mirror':
+               foremanapi_medium { 'Debian mirror':
                  path             => 'http://deb.debian.org/debian',
                  os_family        => 'Debian',
                  operatingsystems => ['Debian 13'],
@@ -100,13 +100,13 @@ module PuppetX
                **TAXONOMIES,
              })
 
-      define(:foremanapi_partition_table,
+      define(:foremanapi_ptable,
              resource: 'ptables',
              precedence: 1,
              summary: 'Manages a partition table template.',
              desc: 'Locked templates are unlocked for an update and locked again.',
              example: <<~EX,
-               foremanapi_partition_table { 'Debian LVM':
+               foremanapi_ptable { 'Debian LVM':
                  layout           => file('profile/foreman/debian_lvm.erb'),
                  os_family        => 'Debian',
                  operatingsystems => ['Debian 13'],
@@ -128,22 +128,24 @@ module PuppetX
              resource: 'provisioning_templates',
              precedence: 1,
              summary: 'Manages a provisioning template.',
-             desc: 'If `kind` is not set, it is taken from the metadata header of the template (`<%# kind: ... %>`). ' \
-                   'Locked templates are unlocked for an update and locked again.',
+             desc: 'If neither `template_kind` nor `snippet` is set, the kind is taken from the metadata header of the ' \
+                   'template when it is created (`<%# kind: ... %>`, `snippet` for a snippet). Locked templates are ' \
+                   'unlocked for an update and locked again.',
              example: <<~EX,
                foremanapi_provisioning_template { 'Preseed custom finish':
-                 kind             => 'finish',
+                 template_kind    => 'finish',
                  template         => file('profile/foreman/preseed_finish.erb'),
                  operatingsystems => ['Debian 13'],
                  organizations    => ['Example Org'],
                }
              EX
              attributes: {
-               kind: {
-                 type: :entity, resource: 'template_kinds', field: 'template_kind_id',
-                 puppet: "Optional[#{enum(TEMPLATE_KINDS + ['snippet'])}]",
-                 desc: 'Template kind, `snippet` for snippets.',
+               template_kind: {
+                 type: :entity, resource: 'template_kinds',
+                 puppet: "Optional[#{enum(TEMPLATE_KINDS)}]",
+                 desc: 'Template kind. Snippets have none.',
                },
+               snippet: { type: :boolean, desc: 'Whether the template is a snippet.' },
                template: { type: :text, desc: 'The template. Required when creating.' },
                description: { desc: 'Description of the template.' },
                locked: { type: :boolean, desc: 'Whether the template is locked against changes in the UI.' },

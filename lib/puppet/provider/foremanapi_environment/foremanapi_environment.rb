@@ -5,5 +5,5 @@
 require_relative '../../../puppet_x/manage_foreman/providers'
 
 # Manages a Puppet environment (plugin foreman_puppet).
-class Puppet::Provider::ForemanapiPuppetEnvironment::ForemanapiPuppetEnvironment < PuppetX::ManageForeman::EntityProvider
+class Puppet::Provider::ForemanapiEnvironment::ForemanapiEnvironment < PuppetX::ManageForeman::EntityProvider
 end

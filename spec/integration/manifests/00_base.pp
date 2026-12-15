@@ -30,17 +30,17 @@ foremanapi_organization { 'Example Org':
   ],
 }
 
-foremanapi_global_parameter { 'ntp_servers':
+foremanapi_common_parameter { 'ntp_servers':
   value          => ['ntp1.example.com', 'ntp2.example.com'],
   parameter_type => 'array',
 }
 
-foremanapi_global_parameter { 'enable_feature':
+foremanapi_common_parameter { 'enable_feature':
   value          => true,
   parameter_type => 'boolean',
 }
 
-foremanapi_global_parameter { '[second] second_connection_param':
+foremanapi_common_parameter { '[second] second_connection_param':
   value => 'set through the connection second',
 }
 

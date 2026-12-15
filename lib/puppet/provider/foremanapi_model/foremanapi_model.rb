@@ -4,6 +4,6 @@
 
 require_relative '../../../puppet_x/manage_foreman/providers'
 
-# Manages a global parameter.
-class Puppet::Provider::ForemanapiGlobalParameter::ForemanapiGlobalParameter < PuppetX::ManageForeman::Providers::GlobalParameter
+# Manages a hardware model.
+class Puppet::Provider::ForemanapiModel::ForemanapiModel < PuppetX::ManageForeman::EntityProvider
 end

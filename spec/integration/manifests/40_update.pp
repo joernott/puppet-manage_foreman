@@ -8,7 +8,7 @@ foremanapi_organization { 'Example Org':
   parameters  => [{ name => 'org_param', value => 'y' }],
 }
 
-foremanapi_global_parameter { 'ntp_servers':
+foremanapi_common_parameter { 'ntp_servers':
   value          => ['ntp3.example.com'],
   parameter_type => 'array',
 }
@@ -28,7 +28,7 @@ foremanapi_operatingsystem { 'Debian 13':
 }
 
 # locked: unlocked for the update and locked again
-foremanapi_partition_table { 'Example LVM':
+foremanapi_ptable { 'Example LVM':
   layout => "<%#\nkind: ptable\nname: Example LVM\nmodel: Ptable\noses:\n- Debian\n%>\nd-i partman-auto/method string regular\n",
 }
 

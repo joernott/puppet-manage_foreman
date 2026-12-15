@@ -6,7 +6,7 @@ require 'puppet/resource_api'
 require_relative '../../puppet_x/manage_foreman/dependencies'
 
 Puppet::ResourceApi.register_type(
-  name: 'foremanapi_installation_medium',
+  name: 'foremanapi_medium',
   docs: <<~DOC,
     @summary Manages an installation medium.
 
@@ -14,7 +14,7 @@ Puppet::ResourceApi.register_type(
     connection of the class manage_foreman.
 
     @example Usage
-      foremanapi_installation_medium { 'Debian mirror':
+      foremanapi_medium { 'Debian mirror':
         path             => 'http://deb.debian.org/debian',
         os_family        => 'Debian',
         operatingsystems => ['Debian 13'],
@@ -73,4 +73,4 @@ Puppet::ResourceApi.register_type(
   },
 )
 
-PuppetX::ManageForeman::Dependencies.install(Puppet::Type.type(:foremanapi_installation_medium), :foremanapi_installation_medium)
+PuppetX::ManageForeman::Dependencies.install(Puppet::Type.type(:foremanapi_medium), :foremanapi_medium)

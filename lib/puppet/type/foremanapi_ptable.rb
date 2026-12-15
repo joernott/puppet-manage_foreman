@@ -6,7 +6,7 @@ require 'puppet/resource_api'
 require_relative '../../puppet_x/manage_foreman/dependencies'
 
 Puppet::ResourceApi.register_type(
-  name: 'foremanapi_partition_table',
+  name: 'foremanapi_ptable',
   docs: <<~DOC,
     @summary Manages a partition table template.
 
@@ -16,7 +16,7 @@ Puppet::ResourceApi.register_type(
     connection of the class manage_foreman.
 
     @example Usage
-      foremanapi_partition_table { 'Debian LVM':
+      foremanapi_ptable { 'Debian LVM':
         layout           => file('profile/foreman/debian_lvm.erb'),
         os_family        => 'Debian',
         operatingsystems => ['Debian 13'],
@@ -90,4 +90,4 @@ Puppet::ResourceApi.register_type(
   },
 )
 
-PuppetX::ManageForeman::Dependencies.install(Puppet::Type.type(:foremanapi_partition_table), :foremanapi_partition_table)
+PuppetX::ManageForeman::Dependencies.install(Puppet::Type.type(:foremanapi_ptable), :foremanapi_ptable)

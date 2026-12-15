@@ -159,7 +159,7 @@ module PuppetX
       end
 
       # A single override value of a smart class parameter.
-      class SmartClassParameterOverrideValue < EntityProvider
+      class OverrideValue < EntityProvider
         include TypedValue
 
         def scope_params(ctx, name)

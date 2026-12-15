@@ -51,7 +51,7 @@ describe 'foremanapi types' do
       foremanapi_os_default_template: ['Debian 13/provision', { operatingsystem: 'Debian 13', template_kind: 'provision' }],
       foremanapi_external_usergroup: ['admins/cn=admins', { usergroup: 'admins', name: 'cn=admins' }],
       foremanapi_smart_class_parameter: ['profile::ntp::servers', { puppetclass: 'profile::ntp', parameter: 'servers' }],
-      foremanapi_smart_class_parameter_override_value: [
+      foremanapi_override_value: [
         '[other] profile::ntp::servers hostgroup=Base/Debian 13',
         { puppetclass: 'profile::ntp', parameter: 'servers', match: 'hostgroup=Base/Debian 13', connection: 'other' },
       ],

@@ -6,16 +6,17 @@ require 'puppet/resource_api'
 require_relative '../../puppet_x/manage_foreman/dependencies'
 
 Puppet::ResourceApi.register_type(
-  name: 'foremanapi_hardware_model',
+  name: 'foremanapi_common_parameter',
   docs: <<~DOC,
-    @summary Manages a hardware model.
+    @summary Manages a global parameter.
 
     Prefix the title with `[connection] ` to manage the object on another
     connection of the class manage_foreman.
 
     @example Usage
-      foremanapi_hardware_model { 'PowerEdge R660':
-        vendor_class => 'Dell Inc.',
+      foremanapi_common_parameter { 'ntp_servers':
+        value          => ['ntp1.example.com', 'ntp2.example.com'],
+        parameter_type => 'array',
       }
   DOC
   features: ['simple_get_filter', 'canonicalize', 'custom_insync'],
@@ -46,19 +47,19 @@ Puppet::ResourceApi.register_type(
       behaviour: :namevar,
       default: 'default',
     },
-    info: {
-      type: 'Optional[String]',
-      desc: 'Description.',
+    value: {
+      type: 'Optional[Data]',
+      desc: 'The value. Arrays and hashes are stored as JSON.',
     },
-    vendor_class: {
-      type: 'Optional[String]',
-      desc: 'Vendor class.',
+    parameter_type: {
+      type: 'Optional[Enum[string, boolean, integer, real, array, hash, yaml, json]]',
+      desc: 'Type of the value (default `string`).',
     },
-    hardware_model: {
-      type: 'Optional[String]',
-      desc: 'Hardware model name.',
+    hidden_value: {
+      type: 'Optional[Boolean]',
+      desc: 'Whether the value is hidden in the UI.',
     },
   },
 )
 
-PuppetX::ManageForeman::Dependencies.install(Puppet::Type.type(:foremanapi_hardware_model), :foremanapi_hardware_model)
+PuppetX::ManageForeman::Dependencies.install(Puppet::Type.type(:foremanapi_common_parameter), :foremanapi_common_parameter)

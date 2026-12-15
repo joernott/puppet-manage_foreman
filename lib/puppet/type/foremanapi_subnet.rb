@@ -23,11 +23,11 @@ Puppet::ResourceApi.register_type(
         gateway                  => '192.0.2.1',
         dns_primary              => '192.0.2.53',
         ipam                     => 'Internal DB',
-        from_ip                  => '192.0.2.100',
-        to_ip                    => '192.0.2.199',
+        from                     => '192.0.2.100',
+        to                       => '192.0.2.199',
         boot_mode                => 'Static',
         domains                  => ['example.com'],
-        tftp_proxy               => 'foreman.example.com',
+        tftp                     => 'foreman.example.com',
         remote_execution_proxies => ['foreman.example.com'],
         organizations            => ['Example Org'],
         locations                => ['Europe/Berlin'],
@@ -93,11 +93,11 @@ Puppet::ResourceApi.register_type(
       type: 'Optional[String]',
       desc: 'Secondary DNS server.',
     },
-    from_ip: {
+    from: {
       type: 'Optional[String]',
       desc: 'Start of the IP range for IP address management.',
     },
-    to_ip: {
+    to: {
       type: 'Optional[String]',
       desc: 'End of the IP range for IP address management.',
     },
@@ -125,35 +125,35 @@ Puppet::ResourceApi.register_type(
       type: 'Optional[Array[String[1]]]',
       desc: 'Domains of the subnet.',
     },
-    dhcp_proxy: {
+    dhcp: {
       type: 'Optional[String[1]]',
       desc: 'Smart proxy for DHCP.',
     },
-    tftp_proxy: {
+    tftp: {
       type: 'Optional[String[1]]',
       desc: 'Smart proxy for TFTP.',
     },
-    httpboot_proxy: {
+    httpboot: {
       type: 'Optional[String[1]]',
       desc: 'Smart proxy for HTTP boot.',
     },
-    dns_proxy: {
+    dns: {
       type: 'Optional[String[1]]',
       desc: 'Smart proxy for reverse DNS.',
     },
-    template_proxy: {
+    template: {
       type: 'Optional[String[1]]',
       desc: 'Smart proxy for templates.',
     },
-    discovery_proxy: {
+    discovery: {
       type: 'Optional[String[1]]',
       desc: 'Smart proxy for discovery (plugin foreman_discovery).',
     },
-    bmc_proxy: {
+    bmc: {
       type: 'Optional[String[1]]',
       desc: 'Smart proxy for BMC.',
     },
-    externalipam_proxy: {
+    externalipam: {
       type: 'Optional[String[1]]',
       desc: 'Smart proxy for external IPAM.',
     },

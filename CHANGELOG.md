@@ -9,3 +9,9 @@
 * Several Foreman servers through named connections.
 * Refresh-only types for job invocations, smart proxy refreshes and template
   imports.
+* Types and attributes named after the Foreman API instead of the Ansible
+  collection (e.g. `foremanapi_common_parameter`, `foremanapi_ptable`, a
+  subnet's `from` and `dhcp`); provisioning templates have `template_kind` and
+  `snippet`. LDAP sources: `cacert` (Foreman 5.0) and `server_type => netiq`.
+* Attributes the Foreman version does not know are not compared.
+* Encrypted settings such as `root_pass` no longer change on every run.

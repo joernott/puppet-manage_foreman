@@ -10,16 +10,17 @@ Puppet::ResourceApi.register_type(
   docs: <<~DOC,
     @summary Manages a provisioning template.
 
-    If `kind` is not set, it is taken from the metadata header of the template
-    (`<%# kind: ... %>`). Locked templates are unlocked for an update and locked
-    again.
+    If neither `template_kind` nor `snippet` is set, the kind is taken from the
+    metadata header of the template when it is created (`<%# kind: ... %>`,
+    `snippet` for a snippet). Locked templates are unlocked for an update and
+    locked again.
 
     Prefix the title with `[connection] ` to manage the object on another
     connection of the class manage_foreman.
 
     @example Usage
       foremanapi_provisioning_template { 'Preseed custom finish':
-        kind             => 'finish',
+        template_kind    => 'finish',
         template         => file('profile/foreman/preseed_finish.erb'),
         operatingsystems => ['Debian 13'],
         organizations    => ['Example Org'],
@@ -53,9 +54,13 @@ Puppet::ResourceApi.register_type(
       behaviour: :namevar,
       default: 'default',
     },
-    kind: {
-      type: "Optional[Enum['Bootdisk', 'cloud-init', finish, host_init_config, 'iPXE', job_template, kexec, 'POAP', provision, 'PXEGrub', 'PXEGrub2', 'PXELinux', registration, script, user_data, 'ZTP', snippet]]",
-      desc: 'Template kind, `snippet` for snippets.',
+    template_kind: {
+      type: "Optional[Enum['Bootdisk', 'cloud-init', finish, host_init_config, 'iPXE', job_template, kexec, 'POAP', provision, 'PXEGrub', 'PXEGrub2', 'PXELinux', registration, script, user_data, 'ZTP']]",
+      desc: 'Template kind. Snippets have none.',
+    },
+    snippet: {
+      type: 'Optional[Boolean]',
+      desc: 'Whether the template is a snippet.',
     },
     template: {
       type: 'Optional[String]',

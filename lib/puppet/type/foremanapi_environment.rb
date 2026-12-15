@@ -6,7 +6,7 @@ require 'puppet/resource_api'
 require_relative '../../puppet_x/manage_foreman/dependencies'
 
 Puppet::ResourceApi.register_type(
-  name: 'foremanapi_puppet_environment',
+  name: 'foremanapi_environment',
   docs: <<~DOC,
     @summary Manages a Puppet environment (plugin foreman_puppet).
 
@@ -17,7 +17,7 @@ Puppet::ResourceApi.register_type(
     servers without it.
 
     @example Usage
-      foremanapi_puppet_environment { 'production':
+      foremanapi_environment { 'production':
         organizations => ['Example Org'],
         locations     => ['Europe/Berlin'],
       }
@@ -61,4 +61,4 @@ Puppet::ResourceApi.register_type(
   },
 )
 
-PuppetX::ManageForeman::Dependencies.install(Puppet::Type.type(:foremanapi_puppet_environment), :foremanapi_puppet_environment)
+PuppetX::ManageForeman::Dependencies.install(Puppet::Type.type(:foremanapi_environment), :foremanapi_environment)

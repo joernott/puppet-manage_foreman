@@ -15,8 +15,8 @@ Puppet::ResourceApi.register_type(
 
     @example Usage
       foremanapi_domain { 'example.com':
-        description   => 'Example domain',
-        dns_proxy     => 'foreman.example.com',
+        fullname      => 'Example domain',
+        dns           => 'foreman.example.com',
         organizations => ['Example Org'],
         locations     => ['Europe/Berlin'],
       }
@@ -49,11 +49,11 @@ Puppet::ResourceApi.register_type(
       behaviour: :namevar,
       default: 'default',
     },
-    description: {
+    fullname: {
       type: 'Optional[String]',
       desc: 'Full name or description of the domain.',
     },
-    dns_proxy: {
+    dns: {
       type: 'Optional[String[1]]',
       desc: 'Smart proxy that manages DNS records of the domain.',
     },
