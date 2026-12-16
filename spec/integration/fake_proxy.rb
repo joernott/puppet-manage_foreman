@@ -32,6 +32,8 @@ def classes
 end
 
 def route(method, path)
+  # PXE default menus written by build_pxe_default
+  return {} if method == 'POST' && path.match?(%r{\A/tftp/[^/]+/create_default\z})
   return nil unless method == 'GET'
 
   case path

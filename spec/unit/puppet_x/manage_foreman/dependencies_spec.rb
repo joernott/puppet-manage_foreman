@@ -70,6 +70,16 @@ describe PuppetX::ManageForeman::Dependencies do
     expect(edges(group)).to include(['Foremanapi_auth_source_ldap[ldap.example.com]', 'Foremanapi_external_usergroup[Admins/foreman-admins]'])
   end
 
+  it 'rebuilds the PXE menus when templates or settings of its connection change' do
+    template = add(:foremanapi_provisioning_template, 'Preseed')
+    setting = add(:foremanapi_setting, 'global_PXEGrub2')
+    add(:foremanapi_provisioning_template, '[other] Preseed')
+    build = add(:foremanapi_build_pxe_default, 'PXE menus')
+    # Puppet adds the refresh callback to these edges when it builds the graph.
+    edges = build.autosubscribe(catalog).map { |e| [e.source, e.target] }
+    expect(edges).to contain_exactly([template, build], [setting, build])
+  end
+
   describe 'associations declared on both sides' do
     it 'follows the side that declares the association' do
       add(:foremanapi_provisioning_template, 'Preseed')

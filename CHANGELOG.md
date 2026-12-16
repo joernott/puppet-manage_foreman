@@ -21,3 +21,5 @@
   installed) fails with a clear error instead of "vanished".
 * Parameter `config` of the class `manage_foreman`: Foreman objects from
   Hiera, keyed by type name without the `foremanapi_` prefix.
+* `foremanapi_build_pxe_default`: builds the global PXE menus when a
+  provisioning template or setting changes.

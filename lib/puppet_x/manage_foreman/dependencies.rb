@@ -50,6 +50,9 @@ module PuppetX
             type_class.autorequire(target) { Dependencies.related(self, type_name, target, :require) }
             type_class.autobefore(target) { Dependencies.related(self, type_name, target, :before) }
           end
+          (Specs.fetch(type_name)[:subscribes] || []).each do |source|
+            type_class.autosubscribe(source) { Dependencies.subscribed(self, source) }
+          end
           type_class.autorequire(:file) do
             RunState.track_catalog(catalog)
             [Config.path]
@@ -70,6 +73,15 @@ module PuppetX
               super(hash)
             end
           end
+        end
+
+        # The resources of a type that notify a refresh-only resource: all
+        # of them on its connection (see the spec key `subscribes`).
+        def subscribed(resource, source)
+          catalog = resource.catalog
+          return [] if catalog.nil?
+
+          catalog_index(catalog, source, resource[:connection] || 'default').values.uniq
         end
 
         # @return [String, nil] the title as written in manifests: the title

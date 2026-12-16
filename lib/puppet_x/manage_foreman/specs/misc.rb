@@ -332,6 +332,19 @@ module PuppetX
              EX
              attributes: {})
 
+      define(:foremanapi_build_pxe_default,
+             resource: 'provisioning_templates',
+             kind: :refresh,
+             subscribes: %i[foremanapi_provisioning_template foremanapi_setting],
+             summary: 'Builds the default PXE menus on all TFTP smart proxies when notified ("Build PXE Default").',
+             desc: 'The title is free text. The resource does nothing in a normal run. It is notified by every ' \
+                   'foremanapi_provisioning_template and foremanapi_setting of its connection, as the global ' \
+                   'menus come from templates named in settings, and can subscribe to other resources.',
+             example: <<~EX,
+               foremanapi_build_pxe_default { 'PXE menus': }
+             EX
+             attributes: {})
+
       define(:foremanapi_templates_import,
              resource: 'templates',
              kind: :refresh,

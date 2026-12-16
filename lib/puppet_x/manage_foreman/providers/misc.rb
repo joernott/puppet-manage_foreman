@@ -248,6 +248,16 @@ module PuppetX
         end
       end
 
+      # Writes the global PXE menus (pxelinux.cfg/default, grub2 and iPXE
+      # defaults) to all TFTP smart proxies.
+      class BuildPxeDefault < RefreshProvider
+        def run(ctx, _name, _values)
+          result = ctx.api.call('provisioning_templates', 'build_pxe_default', {})
+          message = result.is_a?(Hash) ? result['message'] : nil
+          ctx.context.notice(message || 'built the default PXE menus')
+        end
+      end
+
       # Imports templates from git (plugin foreman_templates).
       class TemplatesImport < RefreshProvider
         def run(ctx, _name, values)

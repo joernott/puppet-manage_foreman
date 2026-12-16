@@ -101,3 +101,6 @@ foremanapi_subnet { 'servers-v6':
   organizations => $orgs,
   locations     => $locs,
 }
+
+# rebuilt when the templates above change (the fake proxy accepts it)
+foremanapi_build_pxe_default { 'PXE menus': }

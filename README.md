@@ -220,6 +220,17 @@ foremanapi_templates_import { 'company templates':
 }
 ```
 
+`foremanapi_build_pxe_default` ("Build PXE Default") writes the global PXE
+menus to the TFTP smart proxies. Every `foremanapi_provisioning_template` and
+`foremanapi_setting` of its connection notifies it, so declaring it once is
+enough:
+
+```puppet
+foremanapi_build_pxe_default { 'PXE menus': }
+```
+
+With `manage_foreman::config` that is `build_pxe_default: { 'PXE menus': {} }`.
+
 `foremanapi_puppetclasses_import` checks with a dry run whether there is
 something to import and only imports then.
 

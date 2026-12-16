@@ -16,6 +16,8 @@ module PuppetX
     #   show_params extra params of the show action
     #   plugin      Foreman plugin the API resource belongs to
     #   refs        extra dependencies, see Dependencies
+    #   subscribes  types whose resources (same connection) notify the
+    #               resources of a refresh-only type
     #   precedence  order between types that reference each other
     #   kind        :entity (default), :singleton, :action or :refresh
     #   summary, desc, example, title_patterns: documentation of the type

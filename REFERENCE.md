@@ -13,6 +13,7 @@
 * [`foremanapi_architecture`](#foremanapi_architecture): Manages an architecture.
 * [`foremanapi_auth_source_ldap`](#foremanapi_auth_source_ldap): Manages an LDAP authentication source.
 * [`foremanapi_bookmark`](#foremanapi_bookmark): Manages a bookmark (saved search).
+* [`foremanapi_build_pxe_default`](#foremanapi_build_pxe_default): Builds the default PXE menus on all TFTP smart proxies when notified ("Build PXE Default").
 * [`foremanapi_common_parameter`](#foremanapi_common_parameter): Manages a global parameter.
 * [`foremanapi_compute_attribute`](#foremanapi_compute_attribute): Manages the VM attributes of a compute profile on a compute resource.
 * [`foremanapi_compute_profile`](#foremanapi_compute_profile): Manages a compute profile.
@@ -544,6 +545,50 @@ _*this data type contains a regex that may not be accurately reflected in genera
 The page the bookmark belongs to, e.g. `hosts`.
 
 ##### <a name="-foremanapi_bookmark--name"></a>`name`
+
+namevar
+
+Data type: `String[1]`
+
+The name.
+
+### <a name="foremanapi_build_pxe_default"></a>`foremanapi_build_pxe_default`
+
+The title is free text. The resource does nothing in a normal run. It is
+notified by every foremanapi_provisioning_template and foremanapi_setting of
+its connection, as the global menus come from templates named in settings,
+and can subscribe to other resources.
+
+Prefix the title with `[connection] ` to manage the object on another
+connection of the class manage_foreman.
+
+#### Examples
+
+##### Usage
+
+```puppet
+foremanapi_build_pxe_default { 'PXE menus': }
+```
+
+#### Parameters
+
+The following parameters are available in the `foremanapi_build_pxe_default` type.
+
+* [`connection`](#-foremanapi_build_pxe_default--connection)
+* [`name`](#-foremanapi_build_pxe_default--name)
+
+##### <a name="-foremanapi_build_pxe_default--connection"></a>`connection`
+
+namevar
+
+Data type: `Pattern[/\A[a-z0-9_]+\z/]`
+_*this data type contains a regex that may not be accurately reflected in generated documentation_
+
+The connection of the class manage_foreman to use. Titles starting with `[name] ` set it, otherwise it is `default`.
+
+Default value: `default`
+
+##### <a name="-foremanapi_build_pxe_default--name"></a>`name`
 
 namevar
 

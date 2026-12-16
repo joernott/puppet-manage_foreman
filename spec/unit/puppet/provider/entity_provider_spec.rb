@@ -249,4 +249,16 @@ describe 'foremanapi providers' do
         .to raise_error(PuppetX::ManageForeman::NotFoundError, %r{'\[default\] puppetdb_enabled' does not exist.*plugin})
     end
   end
+
+  describe 'foremanapi_build_pxe_default' do
+    let(:provider) { load_provider('foremanapi_build_pxe_default').new }
+
+    it 'builds the PXE menus when refreshed' do
+      build = stub_request(:post, "#{ManageForemanSpecHelpers::URL}/api/provisioning_templates/build_pxe_default")
+              .to_return(json('message' => 'PXE files built'))
+      provider.refresh(context, { name: 'PXE menus', connection: 'default' }, {})
+      expect(build).to have_been_requested
+      expect(context).to have_received(:notice).with('PXE files built')
+    end
+  end
 end
